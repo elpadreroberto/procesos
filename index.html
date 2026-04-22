@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Peso Diario</title>
+    <!-- Tailwind CSS para los estilos modernos y minimalistas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para la gráfica -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons para la iconografía -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0B1120; /* Azul marino muy oscuro */
+            color: #F8FAFC;
+        }
+        
+        .card-bg {
+            background-color: #1E293B; /* Azul marino/pizarra para las tarjetas */
+        }
+        
+        /* Ocultar barra de desplazamiento para un look más limpio */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+
+    <div class="max-w-md w-full flex flex-col gap-6">
+        
+        <!-- Cabecera -->
+        <header class="text-center pt-4">
+            <h1 class="text-2xl font-semibold text-slate-100 tracking-wide">El proceso</h1>
+            <p class="text-slate-400 text-sm mt-1 flex items-center justify-center gap-1" id="currentDateDisplay">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                Cargando fecha...
+            </p>
+        </header>
+
+        <!-- Tarjeta de la Gráfica -->
+        <div id="chartCard" class="card-bg rounded-3xl p-5 shadow-2xl border border-slate-700/50 transition-all duration-300 bg-[#1E293B]">
+            <!-- Controles de filtro -->
+            <div class="flex flex-col gap-3 mb-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-slate-300 text-sm font-medium">Historial</h2>
+                        <button onclick="cycleExpandChart()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Cambiar tamaño de gráfico">
+                            <i data-lucide="maximize" id="expandIcon" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="cycleDisplayMode()" id="btn-display-mode" class="text-xs px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50 flex items-center gap-1.5" title="Mostrar Día/Noche">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> <span id="displayModeText">Ambos</span>
+                        </button>
+                        <button onclick="togglePoints()" id="btn-toggle-points" class="text-xs px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50 flex items-center gap-1.5" title="Ocultar/Mostrar puntos">
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i> <span id="pointsText">Puntos</span>
+                        </button>
+                    </div>
+                    <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
+                        <button onclick="setFilter('week')" id="btn-week" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors">Semana</button>
+                        <button onclick="setFilter('month')" id="btn-month" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Mes</button>
+                        <button onclick="setFilter('year')" id="btn-year" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Año</button>
+                    </div>
+                </div>
+                
+                <!-- Navegación de periodo -->
+                <div class="flex justify-between items-center bg-slate-800/40 rounded-lg p-1 px-2 border border-slate-700/50">
+                    <button onclick="navigatePeriod(1)" class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <span id="periodLabel" class="text-xs font-medium text-slate-300 tracking-wide">...</span>
+                    <button onclick="navigatePeriod(-1)" id="btn-next" class="p-1 rounded text-slate-600 cursor-not-allowed transition-all" disabled>
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="canvasWrapper" class="h-56 sm:h-64 relative w-full transition-all duration-300">
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Controles -->
+        <div class="card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/50 flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-6">
+                <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Registro Actual</p>
+                <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
+                    <button onclick="setWeightTime('morning')" id="btn-time-morning" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors flex items-center gap-1.5"><i data-lucide="sun" class="w-3 h-3"></i> Día</button>
+                    <button onclick="setWeightTime('night')" id="btn-time-night" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5"><i data-lucide="moon" class="w-3 h-3"></i> Noche</button>
+                </div>
+            </div>
+            
+            <div class="flex items-center justify-between w-full max-w-xs mb-8">
+                <!-- Botón de bajar peso -->
+                <button id="btn-minus-weight" onclick="adjustWeight(-0.1)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-blue-400 transition-all shadow-inner border border-slate-600/30">
+                    -
+                </button>
+                
+                <!-- Display del peso -->
+                <div class="text-5xl font-light tracking-tight text-white flex items-baseline gap-1 select-none">
+                    <span id="weightDisplay">87.0</span>
+                    <span class="text-xl text-slate-500 font-normal">kg</span>
+                </div>
+                
+                <!-- Botón de subir peso -->
+                <button id="btn-plus-weight" onclick="adjustWeight(0.1)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-blue-400 transition-all shadow-inner border border-slate-600/30">
+                    +
+                </button>
+            </div>
+
+            <!-- Botón de guardar -->
+            <button id="btn-save-weight" onclick="saveRecord()" class="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
+                <i data-lucide="save" class="w-5 h-5"></i>
+                <span id="saveBtnText">Guardar Registro</span>
+            </button>
+        </div>
+
+        <!-- Tarjeta de Controles de Cintura -->
+        <div class="card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/50 flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-6">
+                <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Cintura Actual</p>
+                <button onclick="toggleWaistChart()" class="text-emerald-400 flex items-center gap-1.5 text-xs bg-slate-800 px-3 py-2 rounded-lg hover:bg-slate-700 transition-all border border-emerald-500/20">
+                    <i data-lucide="line-chart" class="w-3.5 h-3.5"></i> Ver Gráfica
+                </button>
+            </div>
+            
+            <div class="flex items-center justify-between w-full max-w-xs mb-8">
+                <button onclick="adjustWaist(-0.5)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-emerald-400 transition-all shadow-inner border border-slate-600/30">
+                    -
+                </button>
+                
+                <div class="text-5xl font-light tracking-tight text-white flex items-baseline gap-1 select-none">
+                    <span id="waistDisplay">100.0</span>
+                    <span class="text-xl text-slate-500 font-normal">cm</span>
+                </div>
+                
+                <button onclick="adjustWaist(0.5)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-emerald-400 transition-all shadow-inner border border-slate-600/30">
+                    +
+                </button>
+            </div>
+
+            <button onclick="saveWaistRecord()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                <i data-lucide="save" class="w-5 h-5"></i>
+                <span id="saveWaistBtnText">Guardar Cintura</span>
+            </button>
+
+            <!-- Gráfica de cintura oculta -->
+            <div id="waistChartContainer" class="w-full hidden mt-6 pt-6 border-t border-slate-700/50">
+                <div class="h-48 w-full relative transition-all duration-300">
+                    <canvas id="waistChartCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial reciente (Opcional, para ver los últimos registros) -->
+        <div class="px-2">
+            <h3 class="text-sm text-slate-400 mb-3 ml-2">Últimos registros</h3>
+            <ul id="historyList" class="space-y-2">
+                <!-- Se llena con JS -->
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // Estado inicial de la aplicación
+        let currentWeight = 87.45;
+        let currentWeightTime = 'morning'; // 'morning' o 'night'
+        let currentFilter = 'year'; // Por defecto muestra el año para ver todo el progreso
+        let periodsAgo = 0; // 0 = actual, 1 = anterior, etc.
+        let currentDisplayMode = 2; // 0: Día, 1: Noche, 2: Ambos
+        let showPoints = true; // Controla si se ven los puntos o es solo línea fluida
+        let allRecords = []; // Incluirá los datos interpolados (hipotéticos)
+
+        // Estado de Cintura
+        let currentWaist = 100.0;
+        let isWaistChartVisible = false;
+        let waistChart;
+        let waistRecords = [
+            { date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), size: 104.0 },
+            { date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), size: 102.5 },
+            { date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), size: 101.5 },
+            { date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), size: 100.5 }
+        ];
+        
+        // Datos de prueba ampliados para ver la diferencia de filtros
+        let records = [
+            { date: new Date(2025, 7, 11), weight: 98.00 },
+            { date: new Date(2025, 7, 12), weight: 97.00 },
+            { date: new Date(2025, 7, 13), weight: 96.40 },
+            { date: new Date(2025, 7, 14), weight: 95.70 },
+            { date: new Date(2025, 7, 15), weight: 95.50 },
+            { date: new Date(2025, 7, 16), weight: 95.30 },
+            { date: new Date(2025, 7, 17), weight: 95.10 },
+            { date: new Date(2025, 7, 18), weight: 94.90 },
+            { date: new Date(2025, 7, 19), weight: 94.75 },
+            { date: new Date(2025, 7, 20), weight: 94.60 },
+            { date: new Date(2025, 7, 21), weight: 94.40 },
+            { date: new Date(2025, 7, 22), weight: 94.20 },
+            { date: new Date(2025, 7, 23), weight: 93.70 },
+            { date: new Date(2025, 7, 24), weight: 94.10 },
+            { date: new Date(2025, 7, 25), weight: 94.60 },
+            { date: new Date(2025, 7, 26), weight: 93.70 },
+            { date: new Date(2025, 7, 27), weight: 92.70 },
+            { date: new Date(2025, 7, 28), weight: 93.60 },
+            { date: new Date(2025, 7, 29), weight: 93.20 },
+            { date: new Date(2025, 7, 30), weight: 93.00 },
+            { date: new Date(2025, 7, 31), weight: 92.85 },
+            { date: new Date(2025, 8, 1), weight: 92.70 },
+            { date: new Date(2025, 8, 2), weight: 92.50 },
+            { date: new Date(2025, 8, 3), weight: 93.10 },
+            { date: new Date(2025, 8, 4), weight: 92.90 },
+            { date: new Date(2025, 8, 5), weight: 91.95 },
+            { date: new Date(2025, 8, 6), weight: 91.75 },
+            { date: new Date(2025, 8, 7), weight: 91.55 },
+            { date: new Date(2025, 8, 8), weight: 91.35 },
+            { date: new Date(2025, 8, 9), weight: 91.15 },
+            { date: new Date(2025, 8, 10), weight: 91.05 },
+            { date: new Date(2025, 8, 11), weight: 91.00 },
+            { date: new Date(2025, 8, 12), weight: 90.50 },
+            { date: new Date(2025, 8, 13), weight: 90.60 },
+            { date: new Date(2025, 8, 14), weight: 90.70 },
+            { date: new Date(2025, 8, 15), weight: 90.20 },
+            { date: new Date(2025, 8, 16), weight: 90.00 },
+            { date: new Date(2025, 8, 17), weight: 89.80 },
+            { date: new Date(2025, 8, 18), weight: 89.60 },
+            { date: new Date(2025, 8, 19), weight: 89.40 },
+            { date: new Date(2025, 8, 20), weight: 89.80 },
+            { date: new Date(2025, 8, 21), weight: 89.70 },
+            { date: new Date(2025, 8, 22), weight: 89.65 },
+            { date: new Date(2025, 8, 23), weight: 89.60 },
+            { date: new Date(2025, 8, 24), weight: 89.20 },
+            { date: new Date(2025, 8, 25), weight: 90.90 },
+            { date: new Date(2025, 8, 26), weight: 89.60 },
+            { date: new Date(2025, 8, 27), weight: 89.60 },
+            { date: new Date(2025, 8, 28), weight: 89.40 },
+            { date: new Date(2025, 8, 29), weight: 89.20 },
+            { date: new Date(2025, 8, 30), weight: 89.15 },
+            { date: new Date(2025, 9, 1), weight: 88.35 },
+            { date: new Date(2025, 9, 2), weight: 88.90 },
+            { date: new Date(2025, 9, 3), weight: 88.50 },
+            { date: new Date(2025, 9, 4), weight: 88.85 },
+            { date: new Date(2025, 9, 5), weight: 89.60 },
+            { date: new Date(2025, 9, 6), weight: 89.95 },
+            { date: new Date(2025, 9, 7), weight: 89.50 },
+            { date: new Date(2025, 9, 8), weight: 87.90 },
+            { date: new Date(2025, 9, 9), weight: 87.82 },
+            { date: new Date(2025, 9, 10), weight: 87.75 },
+            { date: new Date(2025, 9, 11), weight: 87.50 },
+            { date: new Date(2025, 9, 12), weight: 87.25 },
+            { date: new Date(2025, 9, 13), weight: 87.05 },
+            { date: new Date(2025, 9, 14), weight: 86.98 },
+            { date: new Date(2025, 9, 15), weight: 86.90 },
+            { date: new Date(2025, 9, 16), weight: 87.30 },
+            { date: new Date(2025, 9, 17), weight: 86.70 },
+            { date: new Date(2025, 9, 18), weight: 87.40 },
+            { date: new Date(2025, 9, 19), weight: 87.40 },
+            { date: new Date(2025, 9, 20), weight: 86.90 },
+            { date: new Date(2025, 9, 21), weight: 86.85 },
+            { date: new Date(2025, 9, 22), weight: 86.50 },
+            { date: new Date(2025, 9, 27), weight: 86.35 },
+            { date: new Date(2025, 9, 28), weight: 85.90 },
+            { date: new Date(2025, 9, 29), weight: 85.50 },
+            { date: new Date(2025, 9, 30), weight: 85.50 },
+            { date: new Date(2025, 9, 31), weight: 85.35 },
+            { date: new Date(2025, 10, 1), weight: 85.60 },
+            { date: new Date(2025, 10, 2), weight: 85.55 },
+            { date: new Date(2025, 10, 3), weight: 85.80 },
+            { date: new Date(2025, 10, 4), weight: 85.90 },
+            { date: new Date(2025, 10, 5), weight: 86.20 },
+            { date: new Date(2025, 10, 6), weight: 86.30 },
+            { date: new Date(2025, 10, 7), weight: 86.20 },
+            { date: new Date(2025, 10, 8), weight: 86.25 },
+            { date: new Date(2025, 10, 9), weight: 85.55 },
+            { date: new Date(2025, 10, 10), weight: 85.10 },
+            { date: new Date(2025, 10, 11), weight: 85.05 },
+            { date: new Date(2025, 10, 12), weight: 84.95 },
+            { date: new Date(2025, 10, 13), weight: 84.75 },
+            { date: new Date(2025, 10, 14), weight: 85.00 },
+            { date: new Date(2025, 10, 15), weight: 85.20 },
+            { date: new Date(2025, 10, 16), weight: 85.50 },
+            { date: new Date(2025, 10, 17), weight: 85.60 },
+            { date: new Date(2025, 10, 18), weight: 83.90 },
+            { date: new Date(2025, 10, 19), weight: 84.30 },
+            { date: new Date(2025, 11, 2), weight: 82.70 },
+            { date: new Date(2026, 0, 4), weight: 82.70 },
+            { date: new Date(2026, 0, 5), weight: 83.00 },
+            { date: new Date(2026, 0, 6), weight: 82.65 },
+            { date: new Date(2026, 0, 11), weight: 82.50 },
+            { date: new Date(2026, 0, 14), weight: 82.50 },
+            { date: new Date(2026, 2, 19), weight: 84.80 },
+            { date: new Date(2026, 2, 20), weight: 85.40 },
+            { date: new Date(2026, 3, 20), weight: 88.20 },
+            { date: new Date(2026, 3, 21), weight: 87.45 }
+        ].sort((a, b) => a.date - b.date).map(r => ({...r, nightWeight: +(r.weight + 0.3 + Math.random() * 0.5).toFixed(2)}));
+
+        let weightChart;
+
+        // Actualizar la fecha y hora en la interfaz
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('currentDateDisplay').innerHTML = `
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                ${now.toLocaleDateString('es-ES', options)}
+            `;
+            lucide.createIcons();
+        }
+
+        // Configuración e inicialización de la gráfica
+        function initChart() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            
+            Chart.defaults.color = '#94A3B8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            weightChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: [], datasets: [] }, // Se llenará con updateChartAndRange()
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleColor: '#F8FAFC',
+                            bodyColor: '#60A5FA',
+                            displayColors: false,
+                            padding: 12,
+                            cornerRadius: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + ' kg';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#334155', borderDash: [5, 5] },
+                            border: { display: false }
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false }
+                        }
+                    },
+                    elements: {
+                        line: { tension: 0.4, borderWidth: 3 }, // Curvas suaves
+                        point: { radius: 4, borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
+                    }
+                }
+            });
+            
+            updateChartAndRange(); // Llamada inicial para poblar
+        }
+
+        function navigatePeriod(direction) {
+            periodsAgo += direction;
+            if (periodsAgo < 0) periodsAgo = 0;
+            updateChartAndRange();
+        }
+
+        function buildCompleteRecords() {
+            if (records.length === 0) return [];
+            let complete = [];
+            let sorted = [...records].sort((a, b) => a.date - b.date);
+
+            for (let i = 0; i < sorted.length - 1; i++) {
+                let curr = sorted[i];
+                let next = sorted[i + 1];
+                complete.push(curr);
+
+                // Calcular diferencia de días a mediodía para evitar problemas de horario de verano
+                let currDate = new Date(curr.date);
+                currDate.setHours(12,0,0,0);
+                let nextDate = new Date(next.date);
+                nextDate.setHours(12,0,0,0);
+
+                let diffDays = Math.round((nextDate - currDate) / (1000 * 60 * 60 * 24));
+
+                if (diffDays > 1) {
+                    let weightStep = (next.weight - curr.weight) / diffDays;
+                    let nightWeightStep = (next.nightWeight - curr.nightWeight) / diffDays;
+
+                    for (let j = 1; j < diffDays; j++) {
+                        let interpDate = new Date(curr.date);
+                        interpDate.setDate(interpDate.getDate() + j);
+                        complete.push({
+                            date: interpDate,
+                            weight: curr.weight + (weightStep * j),
+                            nightWeight: curr.nightWeight + (nightWeightStep * j),
+                            isInterpolated: true
+                        });
+                    }
+                }
+            }
+            complete.push(sorted[sorted.length - 1]);
+            return complete;
+        }
+
+        function cycleDisplayMode() {
+            currentDisplayMode = (currentDisplayMode + 1) % 3;
+            const textEl = document.getElementById('displayModeText');
+            if (currentDisplayMode === 0) textEl.innerText = 'Día';
+            else if (currentDisplayMode === 1) textEl.innerText = 'Noche';
+            else textEl.innerText = 'Ambos';
+            updateChartAndRange();
+        }
+
+        function togglePoints() {
+            showPoints = !showPoints;
+            const textEl = document.getElementById('pointsText');
+            textEl.innerText = showPoints ? 'Puntos' : 'Línea';
+            updateChartAndRange();
+        }
+
+        function updateChartAndRange() {
+            const now = new Date();
+            let startDate, endDate;
+
+            // Calcular fechas según filtro y offset
+            if (currentFilter === 'week') {
+                endDate = new Date(now.getTime() - (periodsAgo * 7 * 24 * 60 * 60 * 1000));
+                startDate = new Date(endDate.getTime() - (7 * 24 * 60 * 60 * 1000));
+            } else if (currentFilter === 'month') {
+                endDate = new Date(now);
+                endDate.setMonth(now.getMonth() - periodsAgo);
+                startDate = new Date(endDate);
+                startDate.setMonth(startDate.getMonth() - 1);
+            } else if (currentFilter === 'year') {
+                endDate = new Date(now);
+                endDate.setFullYear(now.getFullYear() - periodsAgo);
+                startDate = new Date(endDate);
+                startDate.setFullYear(startDate.getFullYear() - 1);
+            }
+
+            // Actualizar etiqueta de periodo
+            const formatOpts = { day: 'numeric', month: 'short' };
+            if (currentFilter === 'year') {
+                document.getElementById('periodLabel').textContent = `${startDate.toLocaleDateString('es-ES', {month:'short', year:'numeric'})} - ${endDate.toLocaleDateString('es-ES', {month:'short', year:'numeric'})}`;
+            } else {
+                document.getElementById('periodLabel').textContent = `${startDate.toLocaleDateString('es-ES', formatOpts)} - ${endDate.toLocaleDateString('es-ES', formatOpts)}`;
+            }
+
+            // Actualizar estado del botón siguiente
+            const btnNext = document.getElementById('btn-next');
+            if (periodsAgo === 0) {
+                btnNext.disabled = true;
+                btnNext.classList.replace('text-slate-400', 'text-slate-600');
+                btnNext.classList.replace('hover:text-white', 'cursor-not-allowed');
+                btnNext.classList.remove('hover:bg-slate-700');
+            } else {
+                btnNext.disabled = false;
+                btnNext.classList.replace('text-slate-600', 'text-slate-400');
+                btnNext.classList.replace('cursor-not-allowed', 'hover:text-white');
+                btnNext.classList.add('hover:bg-slate-700');
+            }
+
+            // Filtrar datos usando TODOS los registros (incluyendo hipotéticos)
+            const filteredRecords = allRecords.filter(r => r.date > startDate && r.date <= endDate);
+
+            // Actualizar gráfico
+            const dateOptions = currentFilter === 'year' 
+                ? { month: 'short', year: '2-digit' } 
+                : { month: 'short', day: 'numeric' };
+
+            let datasets = [];
+            const grayLine = '#475569'; // slate-600
+            const grayPoint = '#64748B'; // slate-500
+            
+            // Formatear el tooltip para que avise si es hipotético
+            const tooltipLabelFormat = function(context) {
+                let label = context.dataset.label || '';
+                if (label) {
+                    label += ': ';
+                }
+                if (context.parsed.y !== null) {
+                    label += context.parsed.y.toFixed(1) + ' kg';
+                }
+                if (filteredRecords[context.dataIndex] && filteredRecords[context.dataIndex].isInterpolated) {
+                    label += ' (Hipotético)';
+                }
+                return label;
+            };
+            weightChart.options.plugins.tooltip.callbacks.label = tooltipLabelFormat;
+
+            if (currentDisplayMode === 0 || currentDisplayMode === 2) {
+                datasets.push({
+                    label: 'Día',
+                    data: filteredRecords.map(r => r.weight),
+                    fill: currentDisplayMode === 0,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: '#3B82F6',
+                    pointRadius: showPoints ? 4 : 0,
+                    pointHoverRadius: showPoints ? 6 : 5,
+                    pointBackgroundColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayPoint : '#60A5FA',
+                    pointBorderColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
+                    segment: {
+                        borderColor: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? grayLine : '#3B82F6',
+                        borderDash: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? [5, 5] : undefined,
+                    },
+                    spanGaps: true
+                });
+            }
+
+            if (currentDisplayMode === 1 || currentDisplayMode === 2) {
+                datasets.push({
+                    label: 'Noche',
+                    data: filteredRecords.map(r => r.nightWeight),
+                    fill: currentDisplayMode === 1,
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)', // Índigo transparente
+                    borderColor: '#6366F1', // Índigo 500
+                    pointRadius: showPoints ? 4 : 0,
+                    pointHoverRadius: showPoints ? 6 : 5,
+                    pointBackgroundColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayPoint : '#818CF8', // Índigo claro
+                    pointBorderColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
+                    segment: {
+                        borderColor: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? grayLine : '#6366F1',
+                        borderDash: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? [5, 5] : undefined,
+                    },
+                    spanGaps: true
+                });
+            }
+
+            weightChart.data = {
+                labels: filteredRecords.map(r => r.date.toLocaleDateString('es-ES', dateOptions)),
+                datasets: datasets
+            };
+            weightChart.update();
+        }
+
+        let chartExpandState = 0; // 0: Normal, 1: Medio, 2: Grande, 3: Completo
+
+        function cycleExpandChart() {
+            const card = document.getElementById('chartCard');
+            const wrapper = document.getElementById('canvasWrapper');
+            const icon = document.getElementById('expandIcon');
+
+            chartExpandState = (chartExpandState + 1) % 4;
+
+            if (chartExpandState === 0) {
+                // Volver a la normalidad
+                card.classList.remove('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
+                card.classList.add('shadow-2xl');
+                
+                wrapper.className = "relative w-full transition-all duration-300 h-56 sm:h-64";
+                icon.setAttribute('data-lucide', 'maximize');
+            } else if (chartExpandState === 1) {
+                // Tamaño medio
+                wrapper.className = "relative w-full transition-all duration-300 h-72 sm:h-80";
+                icon.setAttribute('data-lucide', 'zoom-in');
+            } else if (chartExpandState === 2) {
+                // Tamaño grande
+                wrapper.className = "relative w-full transition-all duration-300 h-96 sm:h-[30rem]";
+                icon.setAttribute('data-lucide', 'maximize-2');
+            } else if (chartExpandState === 3) {
+                // Pantalla completa (modal mode)
+                card.classList.add('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
+                card.classList.remove('shadow-2xl');
+                
+                wrapper.className = "relative w-full transition-all duration-300 flex-1 min-h-0 mt-4"; // Da espacio para estirarse
+                icon.setAttribute('data-lucide', 'minimize');
+            }
+            
+            // Re-renderizar íconos y recalcular tamaño de la gráfica
+            lucide.createIcons();
+            if (weightChart) {
+                setTimeout(() => weightChart.resize(), 300); // Esperar a la transición CSS
+            }
+        }
+
+        // Funciones de interacción del usuario
+        function setWeightTime(time) {
+            currentWeightTime = time;
+            const btnMorning = document.getElementById('btn-time-morning');
+            const btnNight = document.getElementById('btn-time-night');
+            
+            const minusBtn = document.getElementById('btn-minus-weight');
+            const plusBtn = document.getElementById('btn-plus-weight');
+            const saveBtn = document.getElementById('btn-save-weight');
+            
+            if (time === 'morning') {
+                btnMorning.classList.replace('text-slate-400', 'text-white');
+                btnMorning.classList.replace('hover:text-slate-200', 'bg-blue-600');
+                btnMorning.classList.add('bg-blue-600');
+                
+                btnNight.classList.replace('text-white', 'text-slate-400');
+                btnNight.classList.replace('bg-indigo-600', 'hover:text-slate-200');
+                btnNight.classList.remove('bg-indigo-600');
+                
+                minusBtn.classList.replace('text-indigo-400', 'text-blue-400');
+                plusBtn.classList.replace('text-indigo-400', 'text-blue-400');
+                saveBtn.classList.replace('bg-indigo-600', 'bg-blue-600');
+                saveBtn.classList.replace('hover:bg-indigo-500', 'hover:bg-blue-500');
+                saveBtn.classList.replace('active:bg-indigo-700', 'active:bg-blue-700');
+                saveBtn.classList.replace('shadow-[0_0_20px_rgba(79,70,229,0.3)]', 'shadow-[0_0_20px_rgba(37,99,235,0.3)]');
+            } else {
+                btnNight.classList.replace('text-slate-400', 'text-white');
+                btnNight.classList.replace('hover:text-slate-200', 'bg-indigo-600');
+                btnNight.classList.add('bg-indigo-600');
+                
+                btnMorning.classList.replace('text-white', 'text-slate-400');
+                btnMorning.classList.replace('bg-blue-600', 'hover:text-slate-200');
+                btnMorning.classList.remove('bg-blue-600');
+                
+                minusBtn.classList.replace('text-blue-400', 'text-indigo-400');
+                plusBtn.classList.replace('text-blue-400', 'text-indigo-400');
+                saveBtn.classList.replace('bg-blue-600', 'bg-indigo-600');
+                saveBtn.classList.replace('hover:bg-blue-500', 'hover:bg-indigo-500');
+                saveBtn.classList.replace('active:bg-blue-700', 'active:bg-indigo-700');
+                saveBtn.classList.replace('shadow-[0_0_20px_rgba(37,99,235,0.3)]', 'shadow-[0_0_20px_rgba(79,70,229,0.3)]');
+            }
+        }
+
+        function setFilter(type) {
+            currentFilter = type;
+            periodsAgo = 0; // Al cambiar de filtro, volver al presente
+            
+            // Actualizar estilos de los botones (indicador visual de activo)
+            ['week', 'month', 'year'].forEach(f => {
+                const btn = document.getElementById(`btn-${f}`);
+                if (f === type) {
+                    btn.classList.remove('text-slate-400', 'hover:text-slate-200');
+                    btn.classList.add('bg-blue-600', 'text-white');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('text-slate-400', 'hover:text-slate-200');
+                }
+            });
+
+            updateChartAndRange();
+        }
+
+        function updateWeightDisplay() {
+            document.getElementById('weightDisplay').textContent = currentWeight.toFixed(1);
+        }
+
+        function adjustWeight(amount) {
+            currentWeight += amount;
+            // Prevenir pesos ilógicos
+            if(currentWeight < 30) currentWeight = 30;
+            if(currentWeight > 300) currentWeight = 300;
+            updateWeightDisplay();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            
+            // Mostrar los últimos 3 registros ordenados por fecha descendente
+            const recentRecords = [...records].reverse().slice(0, 3);
+            
+            recentRecords.forEach(record => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center p-3 rounded-xl bg-slate-800/50 border border-slate-700/30";
+                
+                const dateString = record.date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' });
+                
+                let weightHTML = '';
+                if (record.weight) weightHTML += `<span class="font-medium text-blue-400 text-xs text-right block">Día: ${record.weight.toFixed(1)} kg</span>`;
+                if (record.nightWeight) weightHTML += `<span class="font-medium text-indigo-400 text-xs text-right block">Noche: ${record.nightWeight.toFixed(1)} kg</span>`;
+                
+                li.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-slate-500"></div>
+                        <span class="text-slate-300 text-sm">${dateString}</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        ${weightHTML}
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function saveRecord() {
+            const now = new Date();
+            const todayStr = now.toLocaleDateString('es-ES');
+            let val = parseFloat(currentWeight.toFixed(1));
+
+            // Buscar si ya hay un registro de hoy
+            let todayRecord = records.find(r => r.date.toLocaleDateString('es-ES') === todayStr);
+
+            if (todayRecord) {
+                if (currentWeightTime === 'morning') {
+                    todayRecord.weight = val;
+                    if (!todayRecord.nightWeight) todayRecord.nightWeight = val;
+                } else {
+                    todayRecord.nightWeight = val;
+                    if (!todayRecord.weight) todayRecord.weight = val;
+                }
+                todayRecord.date = now; // Actualizar con la hora más reciente
+            } else {
+                let newRecord = { date: now };
+                if (currentWeightTime === 'morning') {
+                    newRecord.weight = val;
+                    newRecord.nightWeight = val;
+                } else {
+                    newRecord.nightWeight = val;
+                    newRecord.weight = val;
+                }
+                records.push(newRecord);
+                records.sort((a, b) => a.date - b.date);
+            }
+            
+            // Recalcular datos interpolados
+            allRecords = buildCompleteRecords();
+
+            // Actualizar interfaz
+            periodsAgo = 0; // Regresar al presente si estábamos viendo el pasado
+            updateChartAndRange();
+            renderHistory();
+            
+            // Feedback visual del botón
+            const btnText = document.getElementById('saveBtnText');
+            const originalText = btnText.innerText;
+            btnText.innerText = "¡Guardado!";
+            setTimeout(() => {
+                btnText.innerText = originalText;
+            }, 2000);
+        }
+
+        // --- Funciones de Cintura ---
+        function updateWaistDisplay() {
+            document.getElementById('waistDisplay').textContent = currentWaist.toFixed(1);
+        }
+
+        function adjustWaist(amount) {
+            currentWaist += amount;
+            if(currentWaist < 40) currentWaist = 40;
+            if(currentWaist > 250) currentWaist = 250;
+            updateWaistDisplay();
+        }
+
+        function saveWaistRecord() {
+            waistRecords.push({ date: new Date(), size: parseFloat(currentWaist.toFixed(1)) });
+            
+            if (waistChart) {
+                waistChart.data = getWaistChartData();
+                waistChart.update();
+            }
+            
+            const btnText = document.getElementById('saveWaistBtnText');
+            const originalText = btnText.innerText;
+            btnText.innerText = "¡Guardado!";
+            setTimeout(() => btnText.innerText = originalText, 2000);
+        }
+
+        function toggleWaistChart() {
+            isWaistChartVisible = !isWaistChartVisible;
+            const container = document.getElementById('waistChartContainer');
+            
+            if (isWaistChartVisible) {
+                container.classList.remove('hidden');
+                if (!waistChart) initWaistChart();
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        function initWaistChart() {
+            const ctx = document.getElementById('waistChartCanvas').getContext('2d');
+            waistChart = new Chart(ctx, {
+                type: 'line',
+                data: getWaistChartData(),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#334155', borderDash: [5, 5] }, border: { display: false } },
+                        x: { grid: { display: false }, border: { display: false } }
+                    },
+                    elements: {
+                        line: { tension: 0.4, borderColor: '#10B981', borderWidth: 3 }, // Verde esmeralda
+                        point: { radius: 4, backgroundColor: '#34D399', borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
+                    }
+                }
+            });
+        }
+        
+        function getWaistChartData() {
+            return {
+                labels: waistRecords.map(r => r.date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })),
+                datasets: [{
+                    label: 'Cintura (cm)',
+                    data: waistRecords.map(r => r.size),
+                    fill: true,
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)'
+                }]
+            };
+        }
+
+        // Iniciar la aplicación
+        window.onload = function() {
+            updateDateTime();
+            setInterval(updateDateTime, 60000); // Actualizar minuto a minuto
+            updateWeightDisplay();
+            updateWaistDisplay(); // Inicializar display de cintura
+            allRecords = buildCompleteRecords(); // Generar datos hipotéticos
+            initChart();
+            setFilter('year'); // Forzar la vista de "Año" para que se vean todos los datos por defecto al cargar
+            renderHistory();
+        };
+    </script>
+</body>
+</html>
