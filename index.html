@@ -33,7 +33,8 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
 
-    <div class="max-w-md w-full flex flex-col gap-6">
+    <!-- Se aumentó el ancho máximo a max-w-3xl para paneles aún más anchos -->
+    <div class="max-w-3xl w-full flex flex-col gap-6">
         
         <!-- Cabecera -->
         <header class="text-center pt-4">
@@ -52,17 +53,17 @@
                     <div class="flex items-center gap-3">
                         <h2 class="text-slate-300 text-sm font-medium">Historial</h2>
                         <button onclick="cycleExpandChart()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Cambiar tamaño de gráfico">
-                            <i data-lucide="maximize" id="expandIcon" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="maximize" id="expandIcon" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="cycleDisplayMode()" id="btn-display-mode" class="text-xs px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50 flex items-center gap-1.5" title="Mostrar Día/Noche">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> <span id="displayModeText">Ambos</span>
+                        <button onclick="cycleDisplayMode()" id="btn-display-mode" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Alternar Día/Noche/Ambos">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="togglePoints()" id="btn-toggle-points" class="text-xs px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50 flex items-center gap-1.5" title="Ocultar/Mostrar puntos">
-                            <i data-lucide="activity" class="w-3.5 h-3.5"></i> <span id="pointsText">Puntos</span>
+                        <button onclick="togglePoints()" id="btn-toggle-points" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Ocultar/Mostrar puntos">
+                            <i data-lucide="activity" class="w-4 h-4"></i>
                         </button>
                     </div>
                     <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
-                        <button onclick="setFilter('week')" id="btn-week" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors">Semana</button>
+                        <button onclick="setFilter('week')" id="btn-week" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors">Sem.</button>
                         <button onclick="setFilter('month')" id="btn-month" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Mes</button>
                         <button onclick="setFilter('year')" id="btn-year" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Año</button>
                     </div>
@@ -79,7 +80,8 @@
                     </button>
                 </div>
             </div>
-            <div id="canvasWrapper" class="h-56 sm:h-64 relative w-full transition-all duration-300">
+            <!-- Se aumentó la altura inicial para acompañar el nuevo ancho -->
+            <div id="canvasWrapper" class="h-72 sm:h-80 relative w-full transition-all duration-300">
                 <canvas id="weightChart"></canvas>
             </div>
         </div>
@@ -87,7 +89,10 @@
         <!-- Tarjeta de Controles -->
         <div class="card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/50 flex flex-col items-center">
             <div class="w-full flex justify-between items-center mb-6">
-                <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Registro Actual</p>
+                <div class="flex items-center gap-2">
+                    <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Registro Actual</p>
+                    <span id="weightPanelDate" class="text-xs font-medium text-blue-400/80 bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20"></span>
+                </div>
                 <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
                     <button onclick="setWeightTime('morning')" id="btn-time-morning" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors flex items-center gap-1.5"><i data-lucide="sun" class="w-3 h-3"></i> Día</button>
                     <button onclick="setWeightTime('night')" id="btn-time-night" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5"><i data-lucide="moon" class="w-3 h-3"></i> Noche</button>
@@ -112,17 +117,25 @@
                 </button>
             </div>
 
-            <!-- Botón de guardar -->
-            <button id="btn-save-weight" onclick="saveRecord()" class="w-full bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
-                <i data-lucide="save" class="w-5 h-5"></i>
-                <span id="saveBtnText">Guardar Registro</span>
-            </button>
+            <!-- Botones de guardar y corregir peso -->
+            <div class="flex gap-3 w-full">
+                <button onclick="undoRecord()" class="w-16 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700/50 rounded-2xl flex justify-center items-center transition-all group" title="Corregir (borrar último)">
+                    <i data-lucide="undo" class="w-5 h-5 text-slate-400 group-hover:text-red-400 transition-colors"></i>
+                </button>
+                <button id="btn-save-weight" onclick="saveRecord()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span id="saveBtnText">Guardar Registro</span>
+                </button>
+            </div>
         </div>
 
         <!-- Tarjeta de Controles de Cintura -->
         <div class="card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/50 flex flex-col items-center">
             <div class="w-full flex justify-between items-center mb-6">
-                <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Cintura Actual</p>
+                <div class="flex items-center gap-2">
+                    <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Cintura Actual</p>
+                    <span id="waistPanelDate" class="text-xs font-medium text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20"></span>
+                </div>
                 <button onclick="toggleWaistChart()" class="text-emerald-400 flex items-center gap-1.5 text-xs bg-slate-800 px-3 py-2 rounded-lg hover:bg-slate-700 transition-all border border-emerald-500/20">
                     <i data-lucide="line-chart" class="w-3.5 h-3.5"></i> Ver Gráfica
                 </button>
@@ -143,10 +156,15 @@
                 </button>
             </div>
 
-            <button onclick="saveWaistRecord()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
-                <i data-lucide="save" class="w-5 h-5"></i>
-                <span id="saveWaistBtnText">Guardar Cintura</span>
-            </button>
+            <div class="flex gap-3 w-full">
+                <button onclick="undoWaistRecord()" class="w-16 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700/50 rounded-2xl flex justify-center items-center transition-all group" title="Corregir (borrar último)">
+                    <i data-lucide="undo" class="w-5 h-5 text-slate-400 group-hover:text-red-400 transition-colors"></i>
+                </button>
+                <button onclick="saveWaistRecord()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                    <i data-lucide="save" class="w-5 h-5"></i>
+                    <span id="saveWaistBtnText">Guardar Cintura</span>
+                </button>
+            </div>
 
             <!-- Gráfica de cintura oculta -->
             <div id="waistChartContainer" class="w-full hidden mt-6 pt-6 border-t border-slate-700/50">
@@ -175,8 +193,8 @@
         let currentWeightTime = 'morning'; // 'morning' o 'night'
         let currentFilter = 'year'; // Por defecto muestra el año para ver todo el progreso
         let periodsAgo = 0; // 0 = actual, 1 = anterior, etc.
-        let currentDisplayMode = 2; // 0: Día, 1: Noche, 2: Ambos
-        let showPoints = true; // Controla si se ven los puntos o es solo línea fluida
+        let currentDisplayMode = 0; // 0: Día, 1: Noche, 2: Ambos (Cambiado a 0 por defecto)
+        let showPoints = false; // Controla si se ven los puntos o es solo línea fluida (Cambiado a false por defecto)
         let allRecords = []; // Incluirá los datos interpolados (hipotéticos)
 
         // Estado de Cintura
@@ -311,6 +329,11 @@
                 <i data-lucide="calendar" class="w-4 h-4"></i>
                 ${now.toLocaleDateString('es-ES', options)}
             `;
+            
+            const shortDate = now.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+            if (document.getElementById('weightPanelDate')) document.getElementById('weightPanelDate').textContent = shortDate;
+            if (document.getElementById('waistPanelDate')) document.getElementById('waistPanelDate').textContent = shortDate;
+            
             lucide.createIcons();
         }
 
@@ -409,17 +432,11 @@
 
         function cycleDisplayMode() {
             currentDisplayMode = (currentDisplayMode + 1) % 3;
-            const textEl = document.getElementById('displayModeText');
-            if (currentDisplayMode === 0) textEl.innerText = 'Día';
-            else if (currentDisplayMode === 1) textEl.innerText = 'Noche';
-            else textEl.innerText = 'Ambos';
             updateChartAndRange();
         }
 
         function togglePoints() {
             showPoints = !showPoints;
-            const textEl = document.getElementById('pointsText');
-            textEl.innerText = showPoints ? 'Puntos' : 'Línea';
             updateChartAndRange();
         }
 
@@ -548,11 +565,11 @@
             chartExpandState = (chartExpandState + 1) % 4;
 
             if (chartExpandState === 0) {
-                // Volver a la normalidad
+                // Volver a la normalidad (Actualizado al nuevo tamaño base)
                 card.classList.remove('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
                 card.classList.add('shadow-2xl');
                 
-                wrapper.className = "relative w-full transition-all duration-300 h-56 sm:h-64";
+                wrapper.className = "relative w-full transition-all duration-300 h-72 sm:h-80";
                 icon.setAttribute('data-lucide', 'maximize');
             } else if (chartExpandState === 1) {
                 // Tamaño medio
@@ -729,6 +746,24 @@
             }, 2000);
         }
 
+        function undoRecord() {
+            if (records.length > 0) {
+                records.pop(); // Elimina el último registro de peso
+                
+                // Recalcular datos interpolados
+                allRecords = buildCompleteRecords();
+
+                // Actualizar interfaz
+                updateChartAndRange();
+                renderHistory();
+                
+                const btnText = document.getElementById('saveBtnText');
+                const originalText = btnText.innerText;
+                btnText.innerText = "¡Corregido!";
+                setTimeout(() => btnText.innerText = originalText, 2000);
+            }
+        }
+
         // --- Funciones de Cintura ---
         function updateWaistDisplay() {
             document.getElementById('waistDisplay').textContent = currentWaist.toFixed(1);
@@ -753,6 +788,22 @@
             const originalText = btnText.innerText;
             btnText.innerText = "¡Guardado!";
             setTimeout(() => btnText.innerText = originalText, 2000);
+        }
+
+        function undoWaistRecord() {
+            if (waistRecords.length > 0) {
+                waistRecords.pop(); // Eliminar el último registro
+                
+                if (waistChart) {
+                    waistChart.data = getWaistChartData();
+                    waistChart.update();
+                }
+                
+                const btnText = document.getElementById('saveWaistBtnText');
+                const originalText = btnText.innerText;
+                btnText.innerText = "¡Corregido!";
+                setTimeout(() => btnText.innerText = originalText, 2000);
+            }
         }
 
         function toggleWaistChart() {
