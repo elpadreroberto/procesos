@@ -3,816 +3,1032 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Peso Diario</title>
-    <!-- Tailwind CSS para los estilos modernos y minimalistas -->
+    <title>El Proceso — Registro de Peso</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js para la gráfica -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Lucide Icons para la iconografía -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root, [data-theme="navy"] {
+            --bg: #0B1120;
+            --bg-card: #1E293B;
+            --bg-muted: #0f172a;
+            --bg-chip: #1e293b;
+            --text: #F8FAFC;
+            --text-muted: #94a3b8;
+            --border: rgba(51, 65, 85, 0.55);
+            --accent: #3b82f6;
+            --accent-2: #6366f1;
+            --ok: #10b981;
+            --danger: #f87171;
+            --chart-grid: #334155;
+        }
+        [data-theme="forest"] {
+            --bg: #0c1410;
+            --bg-card: #14241c;
+            --bg-muted: #0a120e;
+            --bg-chip: #1a2e24;
+            --text: #ecfdf5;
+            --text-muted: #86a89a;
+            --border: rgba(52, 120, 90, 0.35);
+            --accent: #34d399;
+            --accent-2: #2dd4bf;
+            --ok: #4ade80;
+            --danger: #fb7185;
+            --chart-grid: #1f3d30;
+        }
+        [data-theme="rose"] {
+            --bg: #140c12;
+            --bg-card: #271822;
+            --bg-muted: #100910;
+            --bg-chip: #2f1c29;
+            --text: #fff1f2;
+            --text-muted: #c4a4b0;
+            --border: rgba(190, 90, 120, 0.35);
+            --accent: #f43f5e;
+            --accent-2: #e879f9;
+            --ok: #34d399;
+            --danger: #fb7185;
+            --chart-grid: #3f2434;
+        }
+        [data-theme="sand"] {
+            --bg: #1a1610;
+            --bg-card: #2a2318;
+            --bg-muted: #12100c;
+            --bg-chip: #332b1e;
+            --text: #faf6ef;
+            --text-muted: #b5a78f;
+            --border: rgba(180, 140, 80, 0.3);
+            --accent: #f59e0b;
+            --accent-2: #fb923c;
+            --ok: #84cc16;
+            --danger: #f87171;
+            --chart-grid: #3d3424;
+        }
+        [data-theme="light"] {
+            --bg: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-muted: #e2e8f0;
+            --bg-chip: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(100, 116, 139, 0.35);
+            --accent: #2563eb;
+            --accent-2: #4f46e5;
+            --ok: #059669;
+            --danger: #dc2626;
+            --chart-grid: #cbd5e1;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0B1120; /* Azul marino muy oscuro */
-            color: #F8FAFC;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
-        
         .card-bg {
-            background-color: #1E293B; /* Azul marino/pizarra para las tarjetas */
+            background-color: var(--bg-card);
+            border-color: var(--border) !important;
         }
-        
-        /* Ocultar barra de desplazamiento para un look más limpio */
-        ::-webkit-scrollbar {
-            width: 0px;
-            background: transparent;
+        .text-muted { color: var(--text-muted); }
+        .app-shell {
+            width: 100%;
+            margin: 0 auto;
+            transition: max-width 0.25s ease;
+        }
+        body[data-width="md"] .app-shell { max-width: 48rem; }   /* ~3xl */
+        body[data-width="lg"] .app-shell { max-width: 64rem; }   /* ~5xl */
+        body[data-width="xl"] .app-shell { max-width: 80rem; }   /* ~7xl */
+        body[data-width="full"] .app-shell { max-width: 100%; }
+
+        .panels-root {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            width: 100%;
+        }
+        /* Vertical: todo en columna (por defecto) */
+        body[data-layout="vertical"] .panels-root {
+            display: flex;
+            flex-direction: column;
+        }
+        /* Horizontal: rejilla 2 columnas en pantallas anchas */
+        body[data-layout="horizontal"] .panels-root {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        @media (min-width: 900px) {
+            body[data-layout="horizontal"] .panels-root {
+                grid-template-columns: 1fr 1fr;
+                align-items: start;
+            }
+            body[data-layout="horizontal"] .panel-stats,
+            body[data-layout="horizontal"] .panel-chart,
+            body[data-layout="horizontal"] .panel-history,
+            body[data-layout="horizontal"] .panel-data {
+                grid-column: 1 / -1;
+            }
+        }
+        /* Mixto: gráfica a todo el ancho; peso+cintura en fila; resto debajo */
+        body[data-layout="mixed"] .panels-root {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        @media (min-width: 900px) {
+            body[data-layout="mixed"] .panels-root {
+                grid-template-columns: 1fr 1fr;
+            }
+            body[data-layout="mixed"] .panel-stats,
+            body[data-layout="mixed"] .panel-chart,
+            body[data-layout="mixed"] .panel-history,
+            body[data-layout="mixed"] .panel-data {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .top-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-bottom: 0.85rem;
+        }
+        .tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.7rem;
+            border-radius: 0.7rem;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+        }
+        .tool-btn:hover {
+            color: var(--text);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+        .tool-btn .tool-val {
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .date-entry-bar {
+            display: none;
+            width: 100%;
+            margin-bottom: 1rem;
+            padding: 0.65rem 0.75rem;
+            border-radius: 0.9rem;
+            border: 1px dashed var(--border);
+            background: var(--bg-muted);
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .date-entry-bar.active { display: flex; }
+        .date-entry-bar input[type="date"] {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 0.55rem;
+            padding: 0.35rem 0.55rem;
+            font-size: 0.85rem;
+        }
+        .date-mode-on {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--chart-grid); border-radius: 999px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(120%);
+            z-index: 100;
+            transition: transform 0.28s ease, opacity 0.28s ease;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .stat-pill {
+            background: color-mix(in srgb, var(--bg-muted) 85%, transparent);
+            border: 1px solid var(--border);
+            border-radius: 0.85rem;
+            padding: 0.65rem 0.85rem;
         }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+<body class="min-h-screen flex items-start sm:items-center justify-center p-3 sm:p-6" data-theme="navy" data-width="md" data-layout="vertical">
 
-    <!-- Se aumentó el ancho máximo a max-w-3xl para paneles aún más anchos -->
-    <div class="max-w-3xl w-full flex flex-col gap-6">
-        
-        <!-- Cabecera -->
-        <header class="text-center pt-4">
-            <h1 class="text-2xl font-semibold text-slate-100 tracking-wide">El proceso</h1>
-            <p class="text-slate-400 text-sm mt-1 flex items-center justify-center gap-1" id="currentDateDisplay">
+    <div class="app-shell w-full flex flex-col gap-5">
+
+        <!-- Barra superior: tema, ancho, disposición -->
+        <div class="top-toolbar" role="toolbar" aria-label="Apariencia y disposición">
+            <button type="button" class="tool-btn" id="btn-theme" onclick="cycleTheme()" title="Cambiar colores de la página">
+                <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+                Colores <span class="tool-val" id="themeLabel">Navy</span>
+            </button>
+            <button type="button" class="tool-btn" id="btn-width" onclick="cycleWidth()" title="Ancho de los paneles">
+                <i data-lucide="move-horizontal" class="w-3.5 h-3.5"></i>
+                Ancho <span class="tool-val" id="widthLabel">Medio</span>
+            </button>
+            <button type="button" class="tool-btn" id="btn-layout" onclick="cycleLayout()" title="Disposición de paneles">
+                <i data-lucide="layout-dashboard" class="w-3.5 h-3.5" id="layoutIcon"></i>
+                Paneles <span class="tool-val" id="layoutLabel">Vertical</span>
+            </button>
+        </div>
+
+        <header class="text-center pt-1">
+            <h1 class="text-2xl font-semibold tracking-wide" style="color: var(--text)">El proceso</h1>
+            <p class="text-sm mt-1 flex items-center justify-center gap-1.5 text-muted" id="currentDateDisplay">
                 <i data-lucide="calendar" class="w-4 h-4"></i>
                 Cargando fecha...
             </p>
+            <p class="text-[11px] mt-2 flex items-center justify-center gap-1.5" style="color: var(--ok)">
+                <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+                Los registros se guardan en este navegador y se recuperan al reabrir
+            </p>
         </header>
 
-        <!-- Tarjeta de la Gráfica -->
-        <div id="chartCard" class="card-bg rounded-3xl p-5 shadow-2xl border border-slate-700/50 transition-all duration-300 bg-[#1E293B]">
-            <!-- Controles de filtro -->
+        <div class="panels-root" id="panelsRoot">
+
+        <!-- Resumen -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 panel-stats" id="statsRow">
+            <div class="stat-pill">
+                <p class="text-[10px] uppercase tracking-wider text-muted">Último día</p>
+                <p class="text-lg font-semibold" style="color: var(--accent)" id="statLastDay">—</p>
+            </div>
+            <div class="stat-pill">
+                <p class="text-[10px] uppercase tracking-wider text-muted">Última noche</p>
+                <p class="text-lg font-semibold" style="color: var(--accent-2)" id="statLastNight">—</p>
+            </div>
+            <div class="stat-pill">
+                <p class="text-[10px] uppercase tracking-wider text-muted">Cambio 7d</p>
+                <p class="text-lg font-semibold" id="statDelta7">—</p>
+            </div>
+            <div class="stat-pill">
+                <p class="text-[10px] uppercase tracking-wider text-muted">Cintura</p>
+                <p class="text-lg font-semibold" style="color: var(--ok)" id="statWaist">—</p>
+            </div>
+        </div>
+
+        <!-- Gráfica de peso -->
+        <div id="chartCard" class="panel-chart card-bg rounded-3xl p-5 shadow-2xl border transition-all duration-300">
             <div class="flex flex-col gap-3 mb-4">
-                <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-3">
-                        <h2 class="text-slate-300 text-sm font-medium">Historial</h2>
-                        <button onclick="cycleExpandChart()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Cambiar tamaño de gráfico">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-slate-300 text-sm font-medium">Historial de peso</h2>
+                        <button type="button" onclick="cycleExpandChart()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Tamaño del gráfico">
                             <i data-lucide="maximize" id="expandIcon" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="cycleDisplayMode()" id="btn-display-mode" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Alternar Día/Noche/Ambos">
+                        <button type="button" onclick="cycleDisplayMode()" id="btn-display-mode" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Día / Noche / Ambos">
                             <i data-lucide="eye" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="togglePoints()" id="btn-toggle-points" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Ocultar/Mostrar puntos">
+                        <button type="button" onclick="togglePoints()" id="btn-toggle-points" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Mostrar/ocultar puntos">
                             <i data-lucide="activity" class="w-4 h-4"></i>
                         </button>
                     </div>
                     <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
-                        <button onclick="setFilter('week')" id="btn-week" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors">Sem.</button>
-                        <button onclick="setFilter('month')" id="btn-month" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Mes</button>
-                        <button onclick="setFilter('year')" id="btn-year" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Año</button>
+                        <button type="button" onclick="setFilter('week')" id="btn-week" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Sem.</button>
+                        <button type="button" onclick="setFilter('month')" id="btn-month" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Mes</button>
+                        <button type="button" onclick="setFilter('year')" id="btn-year" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors">Año</button>
                     </div>
                 </div>
-                
-                <!-- Navegación de periodo -->
+
                 <div class="flex justify-between items-center bg-slate-800/40 rounded-lg p-1 px-2 border border-slate-700/50">
-                    <button onclick="navigatePeriod(1)" class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all">
+                    <button type="button" onclick="navigatePeriod(1)" class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all" title="Periodo anterior">
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
                     </button>
                     <span id="periodLabel" class="text-xs font-medium text-slate-300 tracking-wide">...</span>
-                    <button onclick="navigatePeriod(-1)" id="btn-next" class="p-1 rounded text-slate-600 cursor-not-allowed transition-all" disabled>
+                    <button type="button" onclick="navigatePeriod(-1)" id="btn-next" class="p-1 rounded text-slate-600 cursor-not-allowed transition-all" disabled title="Periodo siguiente">
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
-            <!-- Se aumentó la altura inicial para acompañar el nuevo ancho -->
             <div id="canvasWrapper" class="h-72 sm:h-80 relative w-full transition-all duration-300">
                 <canvas id="weightChart"></canvas>
             </div>
+            <p class="text-[10px] text-slate-500 mt-3 text-center">Línea continua = real · discontinua gris = interpolado entre huecos</p>
         </div>
 
-        <!-- Tarjeta de Controles -->
-        <div class="card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/50 flex flex-col items-center">
-            <div class="w-full flex justify-between items-center mb-6">
-                <div class="flex items-center gap-2">
-                    <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Registro Actual</p>
-                    <span id="weightPanelDate" class="text-xs font-medium text-blue-400/80 bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20"></span>
+        <!-- Registro de peso -->
+        <div id="weightCard" class="panel-weight card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-4 flex-wrap gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <p class="text-sm uppercase tracking-widest m-0 text-muted">Registro de peso</p>
+                    <span id="weightPanelDate" class="text-xs font-medium px-2 py-0.5 rounded-md border" style="color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 30%, transparent)"></span>
                 </div>
-                <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
-                    <button onclick="setWeightTime('morning')" id="btn-time-morning" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors flex items-center gap-1.5"><i data-lucide="sun" class="w-3 h-3"></i> Día</button>
-                    <button onclick="setWeightTime('night')" id="btn-time-night" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5"><i data-lucide="moon" class="w-3 h-3"></i> Noche</button>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button type="button" id="btn-other-date" onclick="toggleCustomDateMode()" class="text-xs px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 text-muted" style="background: var(--bg-muted); border-color: var(--border)" title="Registrar peso en otra fecha">
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                        Otra fecha
+                    </button>
+                    <div class="flex rounded-lg p-1 gap-1" style="background: var(--bg-muted)">
+                        <button type="button" onclick="setWeightTime('morning')" id="btn-time-morning" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors flex items-center gap-1.5">
+                            <i data-lucide="sun" class="w-3 h-3"></i> Día
+                        </button>
+                        <button type="button" onclick="setWeightTime('night')" id="btn-time-night" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5">
+                            <i data-lucide="moon" class="w-3 h-3"></i> Noche
+                        </button>
+                    </div>
                 </div>
             </div>
-            
+
+            <!-- Selector de fecha alternativa -->
+            <div id="customDateBar" class="date-entry-bar">
+                <label class="text-xs text-muted flex items-center gap-1.5" for="entryDate">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    Fecha del registro
+                </label>
+                <input type="date" id="entryDate" onchange="onEntryDateChange()" max="">
+                <button type="button" onclick="setEntryDateToday()" class="tool-btn" style="padding: 0.3rem 0.55rem">Hoy</button>
+                <span class="text-[11px] text-muted" id="entryDateHint">Se guardará con esta fecha</span>
+            </div>
+
             <div class="flex items-center justify-between w-full max-w-xs mb-8">
-                <!-- Botón de bajar peso -->
-                <button id="btn-minus-weight" onclick="adjustWeight(-0.1)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-blue-400 transition-all shadow-inner border border-slate-600/30">
-                    -
-                </button>
-                
-                <!-- Display del peso -->
-                <div class="text-5xl font-light tracking-tight text-white flex items-baseline gap-1 select-none">
+                <button type="button" id="btn-minus-weight" onclick="adjustWeight(-0.1)" class="w-14 h-14 rounded-2xl active:scale-95 flex items-center justify-center text-3xl transition-all shadow-inner border" style="background: var(--bg-muted); border-color: var(--border); color: var(--accent)">−</button>
+                <div class="text-5xl font-light tracking-tight flex items-baseline gap-1 select-none" style="color: var(--text)">
                     <span id="weightDisplay">87.0</span>
-                    <span class="text-xl text-slate-500 font-normal">kg</span>
+                    <span class="text-xl font-normal text-muted">kg</span>
                 </div>
-                
-                <!-- Botón de subir peso -->
-                <button id="btn-plus-weight" onclick="adjustWeight(0.1)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-blue-400 transition-all shadow-inner border border-slate-600/30">
-                    +
-                </button>
+                <button type="button" id="btn-plus-weight" onclick="adjustWeight(0.1)" class="w-14 h-14 rounded-2xl active:scale-95 flex items-center justify-center text-3xl transition-all shadow-inner border" style="background: var(--bg-muted); border-color: var(--border); color: var(--accent)">+</button>
             </div>
 
-            <!-- Botones de guardar y corregir peso -->
             <div class="flex gap-3 w-full">
-                <button onclick="undoRecord()" class="w-16 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700/50 rounded-2xl flex justify-center items-center transition-all group" title="Corregir (borrar último)">
-                    <i data-lucide="undo" class="w-5 h-5 text-slate-400 group-hover:text-red-400 transition-colors"></i>
+                <button type="button" onclick="undoRecord()" class="w-16 active:scale-95 border rounded-2xl flex justify-center items-center transition-all group" style="background: var(--bg-muted); border-color: var(--border)" title="Deshacer último cambio de peso">
+                    <i data-lucide="undo" class="w-5 h-5 text-muted group-hover:text-red-400 transition-colors"></i>
                 </button>
-                <button id="btn-save-weight" onclick="saveRecord()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
+                <button type="button" id="btn-save-weight" onclick="saveRecord()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)]">
                     <i data-lucide="save" class="w-5 h-5"></i>
-                    <span id="saveBtnText">Guardar Registro</span>
+                    <span id="saveBtnText">Guardar peso</span>
                 </button>
             </div>
         </div>
 
-        <!-- Tarjeta de Controles de Cintura -->
-        <div class="card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/50 flex flex-col items-center">
-            <div class="w-full flex justify-between items-center mb-6">
+        <!-- Cintura -->
+        <div id="waistCard" class="panel-waist card-bg rounded-3xl p-6 sm:p-8 shadow-2xl border flex flex-col items-center">
+            <div class="w-full flex justify-between items-center mb-6 flex-wrap gap-2">
                 <div class="flex items-center gap-2">
-                    <p class="text-slate-400 text-sm uppercase tracking-widest m-0">Cintura Actual</p>
-                    <span id="waistPanelDate" class="text-xs font-medium text-emerald-400/80 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20"></span>
+                    <p class="text-sm uppercase tracking-widest m-0 text-muted">Cintura</p>
+                    <span id="waistPanelDate" class="text-xs font-medium px-2 py-0.5 rounded-md border" style="color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: color-mix(in srgb, var(--ok) 30%, transparent)"></span>
                 </div>
-                <button onclick="toggleWaistChart()" class="text-emerald-400 flex items-center gap-1.5 text-xs bg-slate-800 px-3 py-2 rounded-lg hover:bg-slate-700 transition-all border border-emerald-500/20">
-                    <i data-lucide="line-chart" class="w-3.5 h-3.5"></i> Ver Gráfica
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-other-date-waist" onclick="toggleCustomDateMode()" class="text-xs px-2.5 py-1.5 rounded-lg border transition-all flex items-center gap-1.5 text-muted" style="background: var(--bg-muted); border-color: var(--border)" title="Registrar cintura en otra fecha">
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                        Otra fecha
+                    </button>
+                    <button type="button" onclick="toggleWaistChart()" class="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg transition-all border" style="color: var(--ok); background: var(--bg-muted); border-color: color-mix(in srgb, var(--ok) 25%, transparent)">
+                        <i data-lucide="line-chart" class="w-3.5 h-3.5"></i> Ver gráfica
+                    </button>
+                </div>
             </div>
-            
+
             <div class="flex items-center justify-between w-full max-w-xs mb-8">
-                <button onclick="adjustWaist(-0.5)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-emerald-400 transition-all shadow-inner border border-slate-600/30">
-                    -
-                </button>
-                
+                <button type="button" onclick="adjustWaist(-0.5)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-emerald-400 transition-all shadow-inner border border-slate-600/30">−</button>
                 <div class="text-5xl font-light tracking-tight text-white flex items-baseline gap-1 select-none">
                     <span id="waistDisplay">100.0</span>
                     <span class="text-xl text-slate-500 font-normal">cm</span>
                 </div>
-                
-                <button onclick="adjustWaist(0.5)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-emerald-400 transition-all shadow-inner border border-slate-600/30">
-                    +
-                </button>
+                <button type="button" onclick="adjustWaist(0.5)" class="w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl text-emerald-400 transition-all shadow-inner border border-slate-600/30">+</button>
             </div>
 
             <div class="flex gap-3 w-full">
-                <button onclick="undoWaistRecord()" class="w-16 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700/50 rounded-2xl flex justify-center items-center transition-all group" title="Corregir (borrar último)">
+                <button type="button" onclick="undoWaistRecord()" class="w-16 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700/50 rounded-2xl flex justify-center items-center transition-all group" title="Deshacer último de cintura">
                     <i data-lucide="undo" class="w-5 h-5 text-slate-400 group-hover:text-red-400 transition-colors"></i>
                 </button>
-                <button onclick="saveWaistRecord()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                <button type="button" onclick="saveWaistRecord()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
                     <i data-lucide="save" class="w-5 h-5"></i>
-                    <span id="saveWaistBtnText">Guardar Cintura</span>
+                    <span id="saveWaistBtnText">Guardar cintura</span>
                 </button>
             </div>
 
-            <!-- Gráfica de cintura oculta -->
             <div id="waistChartContainer" class="w-full hidden mt-6 pt-6 border-t border-slate-700/50">
-                <div class="h-48 w-full relative transition-all duration-300">
+                <div class="h-48 w-full relative">
                     <canvas id="waistChartCanvas"></canvas>
                 </div>
             </div>
         </div>
 
-        <!-- Historial reciente (Opcional, para ver los últimos registros) -->
-        <div class="px-2">
-            <h3 class="text-sm text-slate-400 mb-3 ml-2">Últimos registros</h3>
-            <ul id="historyList" class="space-y-2">
-                <!-- Se llena con JS -->
-            </ul>
+        <!-- Historial -->
+        <div class="px-1 panel-history">
+            <div class="flex justify-between items-center mb-3 px-2">
+                <h3 class="text-sm text-muted">Últimos registros</h3>
+                <span class="text-[11px] text-muted" id="recordCountLabel">0 registros</span>
+            </div>
+            <ul id="historyList" class="space-y-2"></ul>
         </div>
 
+        <!-- Datos / copia de seguridad -->
+        <div class="panel-data card-bg rounded-3xl p-5 border">
+            <h3 class="text-sm font-medium mb-3 flex items-center gap-2" style="color: var(--text)">
+                <i data-lucide="database" class="w-4 h-4 text-muted"></i>
+                Datos y copia de seguridad
+            </h3>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportData()" class="tool-btn">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
+                </button>
+                <label class="tool-btn cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+                    <input type="file" accept="application/json,.json" class="hidden" onchange="importData(event)">
+                </label>
+                <button type="button" onclick="resetToSeed()" class="tool-btn">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar demo
+                </button>
+                <button type="button" onclick="clearAllData()" class="tool-btn" style="color: var(--danger)">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Borrar todo
+                </button>
+            </div>
+            <p class="text-[11px] text-muted mt-3 leading-relaxed">
+                Al guardar peso o cintura se escribe en <code style="color: var(--text-muted)">localStorage</code>.
+                Al reabrir la página se cargan automáticamente. Usa «Otra fecha» para rellenar huecos del pasado.
+            </p>
+        </div>
+
+        </div><!-- /panelsRoot -->
     </div>
 
+    <div id="toast" class="toast px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-slate-100 shadow-xl"></div>
+
     <script>
-        // Inicializar iconos
-        lucide.createIcons();
+        const STORAGE_KEY = 'el-proceso-peso-v1';
 
-        // Estado inicial de la aplicación
-        let currentWeight = 87.45;
-        let currentWeightTime = 'morning'; // 'morning' o 'night'
-        let currentFilter = 'year'; // Por defecto muestra el año para ver todo el progreso
-        let periodsAgo = 0; // 0 = actual, 1 = anterior, etc.
-        let currentDisplayMode = 0; // 0: Día, 1: Noche, 2: Ambos (Cambiado a 0 por defecto)
-        let showPoints = false; // Controla si se ven los puntos o es solo línea fluida (Cambiado a false por defecto)
-        let allRecords = []; // Incluirá los datos interpolados (hipotéticos)
+        const THEMES = [
+            { id: 'navy', label: 'Navy' },
+            { id: 'forest', label: 'Bosque' },
+            { id: 'rose', label: 'Rosa' },
+            { id: 'sand', label: 'Arena' },
+            { id: 'light', label: 'Claro' }
+        ];
+        const WIDTHS = [
+            { id: 'md', label: 'Medio' },
+            { id: 'lg', label: 'Amplio' },
+            { id: 'xl', label: 'Muy amplio' },
+            { id: 'full', label: 'Pantalla' }
+        ];
+        const LAYOUTS = [
+            { id: 'vertical', label: 'Vertical', icon: 'rows-3' },
+            { id: 'horizontal', label: 'Horizontal', icon: 'columns-2' },
+            { id: 'mixed', label: 'Mixto', icon: 'layout-dashboard' }
+        ];
 
-        // Estado de Cintura
+        let themeIndex = 0;
+        let widthIndex = 0;
+        let layoutIndex = 0;
+        let customDateMode = false;
+        let entryDateISO = null; // null = hoy
+
+        /** Datos de ejemplo (solo se usan la primera vez o al restaurar demo) */
+        const SEED_WEIGHT = [
+            { d: '2025-08-11', w: 98.00 }, { d: '2025-08-12', w: 97.00 }, { d: '2025-08-13', w: 96.40 },
+            { d: '2025-08-14', w: 95.70 }, { d: '2025-08-15', w: 95.50 }, { d: '2025-08-16', w: 95.30 },
+            { d: '2025-08-17', w: 95.10 }, { d: '2025-08-18', w: 94.90 }, { d: '2025-08-19', w: 94.75 },
+            { d: '2025-08-20', w: 94.60 }, { d: '2025-08-21', w: 94.40 }, { d: '2025-08-22', w: 94.20 },
+            { d: '2025-08-23', w: 93.70 }, { d: '2025-08-24', w: 94.10 }, { d: '2025-08-25', w: 94.60 },
+            { d: '2025-08-26', w: 93.70 }, { d: '2025-08-27', w: 92.70 }, { d: '2025-08-28', w: 93.60 },
+            { d: '2025-08-29', w: 93.20 }, { d: '2025-08-30', w: 93.00 }, { d: '2025-08-31', w: 92.85 },
+            { d: '2025-09-01', w: 92.70 }, { d: '2025-09-02', w: 92.50 }, { d: '2025-09-03', w: 93.10 },
+            { d: '2025-09-04', w: 92.90 }, { d: '2025-09-05', w: 91.95 }, { d: '2025-09-06', w: 91.75 },
+            { d: '2025-09-07', w: 91.55 }, { d: '2025-09-08', w: 91.35 }, { d: '2025-09-09', w: 91.15 },
+            { d: '2025-09-10', w: 91.05 }, { d: '2025-09-11', w: 91.00 }, { d: '2025-09-12', w: 90.50 },
+            { d: '2025-09-13', w: 90.60 }, { d: '2025-09-14', w: 90.70 }, { d: '2025-09-15', w: 90.20 },
+            { d: '2025-09-16', w: 90.00 }, { d: '2025-09-17', w: 89.80 }, { d: '2025-09-18', w: 89.60 },
+            { d: '2025-09-19', w: 89.40 }, { d: '2025-09-20', w: 89.20 }, { d: '2025-09-21', w: 89.00 },
+            { d: '2025-09-22', w: 88.80 }, { d: '2025-09-23', w: 88.60 }, { d: '2025-09-24', w: 88.40 },
+            { d: '2025-09-25', w: 88.20 }, { d: '2025-09-26', w: 88.00 }, { d: '2025-09-27', w: 87.80 },
+            { d: '2025-09-28', w: 87.70 }, { d: '2025-09-29', w: 87.50 }, { d: '2025-09-30', w: 87.40 },
+            { d: '2025-10-01', w: 87.20 }, { d: '2025-10-02', w: 87.00 }, { d: '2025-10-03', w: 86.90 },
+            { d: '2025-10-04', w: 86.70 }, { d: '2025-10-05', w: 86.50 }, { d: '2025-10-06', w: 86.40 },
+            { d: '2025-10-07', w: 86.20 }, { d: '2025-10-08', w: 86.00 }, { d: '2025-10-09', w: 85.90 },
+            { d: '2025-10-10', w: 85.70 }, { d: '2025-10-11', w: 85.50 }, { d: '2025-10-12', w: 85.40 },
+            { d: '2025-10-13', w: 85.20 }, { d: '2025-10-14', w: 85.10 }, { d: '2025-10-15', w: 85.00 },
+            { d: '2025-10-16', w: 84.90 }, { d: '2025-10-17', w: 84.80 }, { d: '2025-10-18', w: 84.70 },
+            { d: '2025-10-19', w: 84.60 }, { d: '2025-10-20', w: 84.50 }, { d: '2025-10-21', w: 84.40 },
+            { d: '2025-10-22', w: 84.30 }, { d: '2025-10-23', w: 84.20 }, { d: '2025-10-24', w: 84.10 },
+            { d: '2025-10-25', w: 84.00 }, { d: '2025-10-26', w: 83.90 }, { d: '2025-10-27', w: 83.80 },
+            { d: '2025-10-28', w: 83.70 }, { d: '2025-10-29', w: 83.60 }, { d: '2025-10-30', w: 83.50 },
+            { d: '2025-10-31', w: 83.40 }, { d: '2025-11-01', w: 83.30 }, { d: '2025-11-02', w: 83.20 },
+            { d: '2025-11-03', w: 83.10 }, { d: '2025-11-04', w: 83.00 }, { d: '2025-11-05', w: 82.95 },
+            { d: '2025-11-06', w: 82.90 }, { d: '2025-11-07', w: 82.85 }, { d: '2025-11-08', w: 82.80 },
+            { d: '2025-11-09', w: 82.75 }, { d: '2025-11-10', w: 85.10 }, { d: '2025-11-11', w: 85.05 },
+            { d: '2025-11-12', w: 84.95 }, { d: '2025-11-13', w: 84.75 }, { d: '2025-11-14', w: 85.00 },
+            { d: '2025-11-15', w: 85.20 }, { d: '2025-11-16', w: 85.50 }, { d: '2025-11-17', w: 85.60 },
+            { d: '2025-11-18', w: 83.90 }, { d: '2025-11-19', w: 84.30 }, { d: '2025-12-02', w: 82.70 },
+            { d: '2026-01-04', w: 82.70 }, { d: '2026-01-05', w: 83.00 }, { d: '2026-01-06', w: 82.65 },
+            { d: '2026-01-11', w: 82.50 }, { d: '2026-01-14', w: 82.50 }, { d: '2026-03-19', w: 84.80 },
+            { d: '2026-03-20', w: 85.40 }, { d: '2026-04-20', w: 88.20 }, { d: '2026-04-21', w: 87.45 }
+        ];
+
+        const SEED_WAIST = [
+            { d: daysAgoISO(30), s: 104.0 },
+            { d: daysAgoISO(15), s: 102.5 },
+            { d: daysAgoISO(7), s: 101.5 },
+            { d: daysAgoISO(2), s: 100.5 }
+        ];
+
+        // —— Estado ——
+        let currentWeight = 87.5;
+        let currentWeightTime = 'morning';
+        let currentFilter = 'year';
+        let periodsAgo = 0;
+        let currentDisplayMode = 0; // 0 día, 1 noche, 2 ambos
+        let showPoints = false;
+        let records = [];
+        let allRecords = [];
+        let weightChart;
+        let chartExpandState = 0;
+        let undoStack = [];
+
         let currentWaist = 100.0;
         let isWaistChartVisible = false;
         let waistChart;
-        let waistRecords = [
-            { date: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), size: 104.0 },
-            { date: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), size: 102.5 },
-            { date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), size: 101.5 },
-            { date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), size: 100.5 }
-        ];
-        
-        // Datos de prueba ampliados para ver la diferencia de filtros
-        let records = [
-            { date: new Date(2025, 7, 11), weight: 98.00 },
-            { date: new Date(2025, 7, 12), weight: 97.00 },
-            { date: new Date(2025, 7, 13), weight: 96.40 },
-            { date: new Date(2025, 7, 14), weight: 95.70 },
-            { date: new Date(2025, 7, 15), weight: 95.50 },
-            { date: new Date(2025, 7, 16), weight: 95.30 },
-            { date: new Date(2025, 7, 17), weight: 95.10 },
-            { date: new Date(2025, 7, 18), weight: 94.90 },
-            { date: new Date(2025, 7, 19), weight: 94.75 },
-            { date: new Date(2025, 7, 20), weight: 94.60 },
-            { date: new Date(2025, 7, 21), weight: 94.40 },
-            { date: new Date(2025, 7, 22), weight: 94.20 },
-            { date: new Date(2025, 7, 23), weight: 93.70 },
-            { date: new Date(2025, 7, 24), weight: 94.10 },
-            { date: new Date(2025, 7, 25), weight: 94.60 },
-            { date: new Date(2025, 7, 26), weight: 93.70 },
-            { date: new Date(2025, 7, 27), weight: 92.70 },
-            { date: new Date(2025, 7, 28), weight: 93.60 },
-            { date: new Date(2025, 7, 29), weight: 93.20 },
-            { date: new Date(2025, 7, 30), weight: 93.00 },
-            { date: new Date(2025, 7, 31), weight: 92.85 },
-            { date: new Date(2025, 8, 1), weight: 92.70 },
-            { date: new Date(2025, 8, 2), weight: 92.50 },
-            { date: new Date(2025, 8, 3), weight: 93.10 },
-            { date: new Date(2025, 8, 4), weight: 92.90 },
-            { date: new Date(2025, 8, 5), weight: 91.95 },
-            { date: new Date(2025, 8, 6), weight: 91.75 },
-            { date: new Date(2025, 8, 7), weight: 91.55 },
-            { date: new Date(2025, 8, 8), weight: 91.35 },
-            { date: new Date(2025, 8, 9), weight: 91.15 },
-            { date: new Date(2025, 8, 10), weight: 91.05 },
-            { date: new Date(2025, 8, 11), weight: 91.00 },
-            { date: new Date(2025, 8, 12), weight: 90.50 },
-            { date: new Date(2025, 8, 13), weight: 90.60 },
-            { date: new Date(2025, 8, 14), weight: 90.70 },
-            { date: new Date(2025, 8, 15), weight: 90.20 },
-            { date: new Date(2025, 8, 16), weight: 90.00 },
-            { date: new Date(2025, 8, 17), weight: 89.80 },
-            { date: new Date(2025, 8, 18), weight: 89.60 },
-            { date: new Date(2025, 8, 19), weight: 89.40 },
-            { date: new Date(2025, 8, 20), weight: 89.80 },
-            { date: new Date(2025, 8, 21), weight: 89.70 },
-            { date: new Date(2025, 8, 22), weight: 89.65 },
-            { date: new Date(2025, 8, 23), weight: 89.60 },
-            { date: new Date(2025, 8, 24), weight: 89.20 },
-            { date: new Date(2025, 8, 25), weight: 90.90 },
-            { date: new Date(2025, 8, 26), weight: 89.60 },
-            { date: new Date(2025, 8, 27), weight: 89.60 },
-            { date: new Date(2025, 8, 28), weight: 89.40 },
-            { date: new Date(2025, 8, 29), weight: 89.20 },
-            { date: new Date(2025, 8, 30), weight: 89.15 },
-            { date: new Date(2025, 9, 1), weight: 88.35 },
-            { date: new Date(2025, 9, 2), weight: 88.90 },
-            { date: new Date(2025, 9, 3), weight: 88.50 },
-            { date: new Date(2025, 9, 4), weight: 88.85 },
-            { date: new Date(2025, 9, 5), weight: 89.60 },
-            { date: new Date(2025, 9, 6), weight: 89.95 },
-            { date: new Date(2025, 9, 7), weight: 89.50 },
-            { date: new Date(2025, 9, 8), weight: 87.90 },
-            { date: new Date(2025, 9, 9), weight: 87.82 },
-            { date: new Date(2025, 9, 10), weight: 87.75 },
-            { date: new Date(2025, 9, 11), weight: 87.50 },
-            { date: new Date(2025, 9, 12), weight: 87.25 },
-            { date: new Date(2025, 9, 13), weight: 87.05 },
-            { date: new Date(2025, 9, 14), weight: 86.98 },
-            { date: new Date(2025, 9, 15), weight: 86.90 },
-            { date: new Date(2025, 9, 16), weight: 87.30 },
-            { date: new Date(2025, 9, 17), weight: 86.70 },
-            { date: new Date(2025, 9, 18), weight: 87.40 },
-            { date: new Date(2025, 9, 19), weight: 87.40 },
-            { date: new Date(2025, 9, 20), weight: 86.90 },
-            { date: new Date(2025, 9, 21), weight: 86.85 },
-            { date: new Date(2025, 9, 22), weight: 86.50 },
-            { date: new Date(2025, 9, 27), weight: 86.35 },
-            { date: new Date(2025, 9, 28), weight: 85.90 },
-            { date: new Date(2025, 9, 29), weight: 85.50 },
-            { date: new Date(2025, 9, 30), weight: 85.50 },
-            { date: new Date(2025, 9, 31), weight: 85.35 },
-            { date: new Date(2025, 10, 1), weight: 85.60 },
-            { date: new Date(2025, 10, 2), weight: 85.55 },
-            { date: new Date(2025, 10, 3), weight: 85.80 },
-            { date: new Date(2025, 10, 4), weight: 85.90 },
-            { date: new Date(2025, 10, 5), weight: 86.20 },
-            { date: new Date(2025, 10, 6), weight: 86.30 },
-            { date: new Date(2025, 10, 7), weight: 86.20 },
-            { date: new Date(2025, 10, 8), weight: 86.25 },
-            { date: new Date(2025, 10, 9), weight: 85.55 },
-            { date: new Date(2025, 10, 10), weight: 85.10 },
-            { date: new Date(2025, 10, 11), weight: 85.05 },
-            { date: new Date(2025, 10, 12), weight: 84.95 },
-            { date: new Date(2025, 10, 13), weight: 84.75 },
-            { date: new Date(2025, 10, 14), weight: 85.00 },
-            { date: new Date(2025, 10, 15), weight: 85.20 },
-            { date: new Date(2025, 10, 16), weight: 85.50 },
-            { date: new Date(2025, 10, 17), weight: 85.60 },
-            { date: new Date(2025, 10, 18), weight: 83.90 },
-            { date: new Date(2025, 10, 19), weight: 84.30 },
-            { date: new Date(2025, 11, 2), weight: 82.70 },
-            { date: new Date(2026, 0, 4), weight: 82.70 },
-            { date: new Date(2026, 0, 5), weight: 83.00 },
-            { date: new Date(2026, 0, 6), weight: 82.65 },
-            { date: new Date(2026, 0, 11), weight: 82.50 },
-            { date: new Date(2026, 0, 14), weight: 82.50 },
-            { date: new Date(2026, 2, 19), weight: 84.80 },
-            { date: new Date(2026, 2, 20), weight: 85.40 },
-            { date: new Date(2026, 3, 20), weight: 88.20 },
-            { date: new Date(2026, 3, 21), weight: 87.45 }
-        ].sort((a, b) => a.date - b.date).map(r => ({...r, nightWeight: +(r.weight + 0.3 + Math.random() * 0.5).toFixed(2)}));
+        let waistRecords = [];
+        let waistUndoStack = [];
 
-        let weightChart;
+        // —— Utilidades de fecha ——
+        function daysAgoISO(n) {
+            const d = new Date();
+            d.setDate(d.getDate() - n);
+            return toISODate(d);
+        }
 
-        // Actualizar la fecha y hora en la interfaz
+        function toISODate(date) {
+            const d = date instanceof Date ? date : new Date(date);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function parseISODate(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d, 12, 0, 0, 0);
+        }
+
+        function dateKey(date) {
+            return toISODate(date);
+        }
+
+        function getEntryDateISO() {
+            if (customDateMode && entryDateISO) return entryDateISO;
+            return toISODate(new Date());
+        }
+
+        function formatEntryDateLabel(iso) {
+            const d = parseISODate(iso);
+            const today = toISODate(new Date());
+            const base = d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+            if (iso === today) return base + ' · hoy';
+            return base;
+        }
+
+        // —— Apariencia: tema, ancho, disposición ——
+        function applyTheme() {
+            const t = THEMES[themeIndex] || THEMES[0];
+            document.body.dataset.theme = t.id;
+            const lab = document.getElementById('themeLabel');
+            if (lab) lab.textContent = t.label;
+            // Ajustar Chart.js al tema
+            if (window.Chart) {
+                Chart.defaults.color = getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#94A3B8';
+            }
+            if (weightChart) {
+                setTimeout(() => {
+                    updateChartAndRange();
+                    weightChart.resize();
+                }, 50);
+            }
+            if (waistChart) {
+                waistChart.options.scales.y.grid.color = getComputedStyle(document.body).getPropertyValue('--chart-grid').trim();
+                waistChart.update();
+            }
+        }
+
+        function applyWidth() {
+            const w = WIDTHS[widthIndex] || WIDTHS[0];
+            document.body.dataset.width = w.id;
+            const lab = document.getElementById('widthLabel');
+            if (lab) lab.textContent = w.label;
+            if (weightChart) setTimeout(() => weightChart.resize(), 280);
+            if (waistChart) setTimeout(() => waistChart.resize(), 280);
+        }
+
+        function applyLayout() {
+            const L = LAYOUTS[layoutIndex] || LAYOUTS[0];
+            document.body.dataset.layout = L.id;
+            const lab = document.getElementById('layoutLabel');
+            if (lab) lab.textContent = L.label;
+            const icon = document.getElementById('layoutIcon');
+            if (icon) icon.setAttribute('data-lucide', L.icon);
+            refreshIcons();
+            if (weightChart) setTimeout(() => weightChart.resize(), 280);
+            if (waistChart) setTimeout(() => waistChart.resize(), 280);
+        }
+
+        function cycleTheme() {
+            themeIndex = (themeIndex + 1) % THEMES.length;
+            applyTheme();
+            persist();
+            showToast('Tema: ' + THEMES[themeIndex].label);
+        }
+
+        function cycleWidth() {
+            widthIndex = (widthIndex + 1) % WIDTHS.length;
+            applyWidth();
+            persist();
+            showToast('Ancho: ' + WIDTHS[widthIndex].label);
+        }
+
+        function cycleLayout() {
+            layoutIndex = (layoutIndex + 1) % LAYOUTS.length;
+            applyLayout();
+            persist();
+            showToast('Disposición: ' + LAYOUTS[layoutIndex].label);
+        }
+
+        function toggleCustomDateMode() {
+            customDateMode = !customDateMode;
+            const bar = document.getElementById('customDateBar');
+            const btn = document.getElementById('btn-other-date');
+            const btnW = document.getElementById('btn-other-date-waist');
+            const input = document.getElementById('entryDate');
+
+            if (customDateMode) {
+                bar.classList.add('active');
+                btn.classList.add('date-mode-on');
+                if (btnW) btnW.classList.add('date-mode-on');
+                if (!entryDateISO) entryDateISO = toISODate(new Date());
+                input.max = toISODate(new Date());
+                input.value = entryDateISO;
+                loadValuesForEntryDate();
+                showToast('Modo otra fecha: elige el día y guarda');
+            } else {
+                bar.classList.remove('active');
+                btn.classList.remove('date-mode-on');
+                if (btnW) btnW.classList.remove('date-mode-on');
+                entryDateISO = null;
+                // Volver a valores de hoy si existen
+                loadValuesForEntryDate();
+                showToast('Modo fecha: hoy');
+            }
+            updateEntryDateLabels();
+            refreshIcons();
+        }
+
+        function setEntryDateToday() {
+            entryDateISO = toISODate(new Date());
+            const input = document.getElementById('entryDate');
+            if (input) input.value = entryDateISO;
+            loadValuesForEntryDate();
+            updateEntryDateLabels();
+        }
+
+        function onEntryDateChange() {
+            const input = document.getElementById('entryDate');
+            if (!input || !input.value) return;
+            const today = toISODate(new Date());
+            if (input.value > today) {
+                input.value = today;
+                showToast('No se permiten fechas futuras');
+            }
+            entryDateISO = input.value;
+            customDateMode = true;
+            document.getElementById('customDateBar').classList.add('active');
+            document.getElementById('btn-other-date').classList.add('date-mode-on');
+            const btnW = document.getElementById('btn-other-date-waist');
+            if (btnW) btnW.classList.add('date-mode-on');
+            loadValuesForEntryDate();
+            updateEntryDateLabels();
+        }
+
+        function loadValuesForEntryDate() {
+            const iso = getEntryDateISO();
+            const rec = records.find(r => r.date === iso);
+            if (rec) {
+                if (currentWeightTime === 'morning' && rec.weight != null) currentWeight = rec.weight;
+                else if (currentWeightTime === 'night' && rec.nightWeight != null) currentWeight = rec.nightWeight;
+                else if (rec.weight != null) currentWeight = rec.weight;
+                else if (rec.nightWeight != null) currentWeight = rec.nightWeight;
+            }
+            const wr = waistRecords.find(r => r.date === iso);
+            if (wr) currentWaist = wr.size;
+            updateWeightDisplay();
+            updateWaistDisplay();
+        }
+
+        function updateEntryDateLabels() {
+            const iso = getEntryDateISO();
+            const label = formatEntryDateLabel(iso);
+            const wp = document.getElementById('weightPanelDate');
+            const wsp = document.getElementById('waistPanelDate');
+            if (wp) wp.textContent = label;
+            if (wsp) wsp.textContent = label;
+            const hint = document.getElementById('entryDateHint');
+            if (hint) {
+                hint.textContent = iso === toISODate(new Date())
+                    ? 'Se guardará como hoy'
+                    : 'Se guardará el ' + label;
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        function refreshIcons() {
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // —— Persistencia ——
+        function buildSeedRecords() {
+            return SEED_WEIGHT.map((r, i) => {
+                const night = +(r.w + 0.3 + ((i * 17) % 50) / 100).toFixed(2);
+                return {
+                    date: r.d,
+                    weight: r.w,
+                    nightWeight: night
+                };
+            });
+        }
+
+        function buildSeedWaist() {
+            return SEED_WAIST.map(r => ({ date: r.d, size: r.s }));
+        }
+
+        function serializeState() {
+            return {
+                version: 1,
+                savedAt: new Date().toISOString(),
+                records,
+                waistRecords,
+                currentWeight,
+                currentWaist,
+                currentWeightTime,
+                currentFilter,
+                currentDisplayMode,
+                showPoints,
+                themeIndex,
+                widthIndex,
+                layoutIndex
+            };
+        }
+
+        function persist() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
+            } catch (e) {
+                console.error(e);
+                showToast('No se pudo guardar en el navegador');
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    applySeed(false);
+                    return false;
+                }
+                const data = JSON.parse(raw);
+                records = (data.records || []).map(r => ({
+                    date: typeof r.date === 'string' && r.date.length === 10 ? r.date : toISODate(r.date),
+                    weight: r.weight != null ? Number(r.weight) : undefined,
+                    nightWeight: r.nightWeight != null ? Number(r.nightWeight) : undefined
+                })).filter(r => r.weight != null || r.nightWeight != null);
+
+                waistRecords = (data.waistRecords || []).map(r => ({
+                    date: typeof r.date === 'string' && r.date.length === 10 ? r.date : toISODate(r.date),
+                    size: Number(r.size)
+                }));
+
+                if (typeof data.currentWeight === 'number') currentWeight = data.currentWeight;
+                if (typeof data.currentWaist === 'number') currentWaist = data.currentWaist;
+                if (data.currentWeightTime) currentWeightTime = data.currentWeightTime;
+                if (data.currentFilter) currentFilter = data.currentFilter;
+                if (typeof data.currentDisplayMode === 'number') currentDisplayMode = data.currentDisplayMode;
+                if (typeof data.showPoints === 'boolean') showPoints = data.showPoints;
+                if (typeof data.themeIndex === 'number') themeIndex = data.themeIndex % THEMES.length;
+                if (typeof data.widthIndex === 'number') widthIndex = data.widthIndex % WIDTHS.length;
+                if (typeof data.layoutIndex === 'number') layoutIndex = data.layoutIndex % LAYOUTS.length;
+
+                // Si no hay peso actual, usar el último registro
+                if (!data.currentWeight && records.length) {
+                    const last = records[records.length - 1];
+                    currentWeight = last.weight ?? last.nightWeight ?? 87.5;
+                }
+                if (!data.currentWaist && waistRecords.length) {
+                    currentWaist = waistRecords[waistRecords.length - 1].size;
+                }
+                return true;
+            } catch (e) {
+                console.error(e);
+                applySeed(false);
+                return false;
+            }
+        }
+
+        function applySeed(andPersist) {
+            records = buildSeedRecords();
+            waistRecords = buildSeedWaist();
+            const last = records[records.length - 1];
+            currentWeight = last ? (last.weight || 87.5) : 87.5;
+            currentWaist = waistRecords.length ? waistRecords[waistRecords.length - 1].size : 100;
+            if (andPersist) persist();
+        }
+
+        // —— UI base ——
         function updateDateTime() {
             const now = new Date();
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-            document.getElementById('currentDateDisplay').innerHTML = `
-                <i data-lucide="calendar" class="w-4 h-4"></i>
-                ${now.toLocaleDateString('es-ES', options)}
-            `;
-            
-            const shortDate = now.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
-            if (document.getElementById('weightPanelDate')) document.getElementById('weightPanelDate').textContent = shortDate;
-            if (document.getElementById('waistPanelDate')) document.getElementById('waistPanelDate').textContent = shortDate;
-            
-            lucide.createIcons();
-        }
-
-        // Configuración e inicialización de la gráfica
-        function initChart() {
-            const ctx = document.getElementById('weightChart').getContext('2d');
-            
-            Chart.defaults.color = '#94A3B8';
-            Chart.defaults.font.family = "'Inter', sans-serif";
-
-            weightChart = new Chart(ctx, {
-                type: 'line',
-                data: { labels: [], datasets: [] }, // Se llenará con updateChartAndRange()
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0F172A',
-                            titleColor: '#F8FAFC',
-                            bodyColor: '#60A5FA',
-                            displayColors: false,
-                            padding: 12,
-                            cornerRadius: 12,
-                            callbacks: {
-                                label: function(context) {
-                                    return context.dataset.label + ': ' + context.parsed.y + ' kg';
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            grid: { color: '#334155', borderDash: [5, 5] },
-                            border: { display: false }
-                        },
-                        x: {
-                            grid: { display: false },
-                            border: { display: false }
-                        }
-                    },
-                    elements: {
-                        line: { tension: 0.4, borderWidth: 3 }, // Curvas suaves
-                        point: { radius: 4, borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
-                    }
-                }
-            });
-            
-            updateChartAndRange(); // Llamada inicial para poblar
-        }
-
-        function navigatePeriod(direction) {
-            periodsAgo += direction;
-            if (periodsAgo < 0) periodsAgo = 0;
-            updateChartAndRange();
-        }
-
-        function buildCompleteRecords() {
-            if (records.length === 0) return [];
-            let complete = [];
-            let sorted = [...records].sort((a, b) => a.date - b.date);
-
-            for (let i = 0; i < sorted.length - 1; i++) {
-                let curr = sorted[i];
-                let next = sorted[i + 1];
-                complete.push(curr);
-
-                // Calcular diferencia de días a mediodía para evitar problemas de horario de verano
-                let currDate = new Date(curr.date);
-                currDate.setHours(12,0,0,0);
-                let nextDate = new Date(next.date);
-                nextDate.setHours(12,0,0,0);
-
-                let diffDays = Math.round((nextDate - currDate) / (1000 * 60 * 60 * 24));
-
-                if (diffDays > 1) {
-                    let weightStep = (next.weight - curr.weight) / diffDays;
-                    let nightWeightStep = (next.nightWeight - curr.nightWeight) / diffDays;
-
-                    for (let j = 1; j < diffDays; j++) {
-                        let interpDate = new Date(curr.date);
-                        interpDate.setDate(interpDate.getDate() + j);
-                        complete.push({
-                            date: interpDate,
-                            weight: curr.weight + (weightStep * j),
-                            nightWeight: curr.nightWeight + (nightWeightStep * j),
-                            isInterpolated: true
-                        });
-                    }
-                }
-            }
-            complete.push(sorted[sorted.length - 1]);
-            return complete;
-        }
-
-        function cycleDisplayMode() {
-            currentDisplayMode = (currentDisplayMode + 1) % 3;
-            updateChartAndRange();
-        }
-
-        function togglePoints() {
-            showPoints = !showPoints;
-            updateChartAndRange();
-        }
-
-        function updateChartAndRange() {
-            const now = new Date();
-            let startDate, endDate;
-
-            // Calcular fechas según filtro y offset
-            if (currentFilter === 'week') {
-                endDate = new Date(now.getTime() - (periodsAgo * 7 * 24 * 60 * 60 * 1000));
-                startDate = new Date(endDate.getTime() - (7 * 24 * 60 * 60 * 1000));
-            } else if (currentFilter === 'month') {
-                endDate = new Date(now);
-                endDate.setMonth(now.getMonth() - periodsAgo);
-                startDate = new Date(endDate);
-                startDate.setMonth(startDate.getMonth() - 1);
-            } else if (currentFilter === 'year') {
-                endDate = new Date(now);
-                endDate.setFullYear(now.getFullYear() - periodsAgo);
-                startDate = new Date(endDate);
-                startDate.setFullYear(startDate.getFullYear() - 1);
-            }
-
-            // Actualizar etiqueta de periodo
-            const formatOpts = { day: 'numeric', month: 'short' };
-            if (currentFilter === 'year') {
-                document.getElementById('periodLabel').textContent = `${startDate.toLocaleDateString('es-ES', {month:'short', year:'numeric'})} - ${endDate.toLocaleDateString('es-ES', {month:'short', year:'numeric'})}`;
-            } else {
-                document.getElementById('periodLabel').textContent = `${startDate.toLocaleDateString('es-ES', formatOpts)} - ${endDate.toLocaleDateString('es-ES', formatOpts)}`;
-            }
-
-            // Actualizar estado del botón siguiente
-            const btnNext = document.getElementById('btn-next');
-            if (periodsAgo === 0) {
-                btnNext.disabled = true;
-                btnNext.classList.replace('text-slate-400', 'text-slate-600');
-                btnNext.classList.replace('hover:text-white', 'cursor-not-allowed');
-                btnNext.classList.remove('hover:bg-slate-700');
-            } else {
-                btnNext.disabled = false;
-                btnNext.classList.replace('text-slate-600', 'text-slate-400');
-                btnNext.classList.replace('cursor-not-allowed', 'hover:text-white');
-                btnNext.classList.add('hover:bg-slate-700');
-            }
-
-            // Filtrar datos usando TODOS los registros (incluyendo hipotéticos)
-            const filteredRecords = allRecords.filter(r => r.date > startDate && r.date <= endDate);
-
-            // Actualizar gráfico
-            const dateOptions = currentFilter === 'year' 
-                ? { month: 'short', year: '2-digit' } 
-                : { month: 'short', day: 'numeric' };
-
-            let datasets = [];
-            const grayLine = '#475569'; // slate-600
-            const grayPoint = '#64748B'; // slate-500
-            
-            // Formatear el tooltip para que avise si es hipotético
-            const tooltipLabelFormat = function(context) {
-                let label = context.dataset.label || '';
-                if (label) {
-                    label += ': ';
-                }
-                if (context.parsed.y !== null) {
-                    label += context.parsed.y.toFixed(1) + ' kg';
-                }
-                if (filteredRecords[context.dataIndex] && filteredRecords[context.dataIndex].isInterpolated) {
-                    label += ' (Hipotético)';
-                }
-                return label;
-            };
-            weightChart.options.plugins.tooltip.callbacks.label = tooltipLabelFormat;
-
-            if (currentDisplayMode === 0 || currentDisplayMode === 2) {
-                datasets.push({
-                    label: 'Día',
-                    data: filteredRecords.map(r => r.weight),
-                    fill: currentDisplayMode === 0,
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                    borderColor: '#3B82F6',
-                    pointRadius: showPoints ? 4 : 0,
-                    pointHoverRadius: showPoints ? 6 : 5,
-                    pointBackgroundColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayPoint : '#60A5FA',
-                    pointBorderColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
-                    segment: {
-                        borderColor: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? grayLine : '#3B82F6',
-                        borderDash: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? [5, 5] : undefined,
-                    },
-                    spanGaps: true
-                });
-            }
-
-            if (currentDisplayMode === 1 || currentDisplayMode === 2) {
-                datasets.push({
-                    label: 'Noche',
-                    data: filteredRecords.map(r => r.nightWeight),
-                    fill: currentDisplayMode === 1,
-                    backgroundColor: 'rgba(99, 102, 241, 0.1)', // Índigo transparente
-                    borderColor: '#6366F1', // Índigo 500
-                    pointRadius: showPoints ? 4 : 0,
-                    pointHoverRadius: showPoints ? 6 : 5,
-                    pointBackgroundColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayPoint : '#818CF8', // Índigo claro
-                    pointBorderColor: ctx => filteredRecords[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
-                    segment: {
-                        borderColor: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? grayLine : '#6366F1',
-                        borderDash: ctx => (filteredRecords[ctx.p0DataIndex]?.isInterpolated || filteredRecords[ctx.p1DataIndex]?.isInterpolated) ? [5, 5] : undefined,
-                    },
-                    spanGaps: true
-                });
-            }
-
-            weightChart.data = {
-                labels: filteredRecords.map(r => r.date.toLocaleDateString('es-ES', dateOptions)),
-                datasets: datasets
-            };
-            weightChart.update();
-        }
-
-        let chartExpandState = 0; // 0: Normal, 1: Medio, 2: Grande, 3: Completo
-
-        function cycleExpandChart() {
-            const card = document.getElementById('chartCard');
-            const wrapper = document.getElementById('canvasWrapper');
-            const icon = document.getElementById('expandIcon');
-
-            chartExpandState = (chartExpandState + 1) % 4;
-
-            if (chartExpandState === 0) {
-                // Volver a la normalidad (Actualizado al nuevo tamaño base)
-                card.classList.remove('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
-                card.classList.add('shadow-2xl');
-                
-                wrapper.className = "relative w-full transition-all duration-300 h-72 sm:h-80";
-                icon.setAttribute('data-lucide', 'maximize');
-            } else if (chartExpandState === 1) {
-                // Tamaño medio
-                wrapper.className = "relative w-full transition-all duration-300 h-72 sm:h-80";
-                icon.setAttribute('data-lucide', 'zoom-in');
-            } else if (chartExpandState === 2) {
-                // Tamaño grande
-                wrapper.className = "relative w-full transition-all duration-300 h-96 sm:h-[30rem]";
-                icon.setAttribute('data-lucide', 'maximize-2');
-            } else if (chartExpandState === 3) {
-                // Pantalla completa (modal mode)
-                card.classList.add('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
-                card.classList.remove('shadow-2xl');
-                
-                wrapper.className = "relative w-full transition-all duration-300 flex-1 min-h-0 mt-4"; // Da espacio para estirarse
-                icon.setAttribute('data-lucide', 'minimize');
-            }
-            
-            // Re-renderizar íconos y recalcular tamaño de la gráfica
-            lucide.createIcons();
-            if (weightChart) {
-                setTimeout(() => weightChart.resize(), 300); // Esperar a la transición CSS
-            }
-        }
-
-        // Funciones de interacción del usuario
-        function setWeightTime(time) {
-            currentWeightTime = time;
-            const btnMorning = document.getElementById('btn-time-morning');
-            const btnNight = document.getElementById('btn-time-night');
-            
-            const minusBtn = document.getElementById('btn-minus-weight');
-            const plusBtn = document.getElementById('btn-plus-weight');
-            const saveBtn = document.getElementById('btn-save-weight');
-            
-            if (time === 'morning') {
-                btnMorning.classList.replace('text-slate-400', 'text-white');
-                btnMorning.classList.replace('hover:text-slate-200', 'bg-blue-600');
-                btnMorning.classList.add('bg-blue-600');
-                
-                btnNight.classList.replace('text-white', 'text-slate-400');
-                btnNight.classList.replace('bg-indigo-600', 'hover:text-slate-200');
-                btnNight.classList.remove('bg-indigo-600');
-                
-                minusBtn.classList.replace('text-indigo-400', 'text-blue-400');
-                plusBtn.classList.replace('text-indigo-400', 'text-blue-400');
-                saveBtn.classList.replace('bg-indigo-600', 'bg-blue-600');
-                saveBtn.classList.replace('hover:bg-indigo-500', 'hover:bg-blue-500');
-                saveBtn.classList.replace('active:bg-indigo-700', 'active:bg-blue-700');
-                saveBtn.classList.replace('shadow-[0_0_20px_rgba(79,70,229,0.3)]', 'shadow-[0_0_20px_rgba(37,99,235,0.3)]');
-            } else {
-                btnNight.classList.replace('text-slate-400', 'text-white');
-                btnNight.classList.replace('hover:text-slate-200', 'bg-indigo-600');
-                btnNight.classList.add('bg-indigo-600');
-                
-                btnMorning.classList.replace('text-white', 'text-slate-400');
-                btnMorning.classList.replace('bg-blue-600', 'hover:text-slate-200');
-                btnMorning.classList.remove('bg-blue-600');
-                
-                minusBtn.classList.replace('text-blue-400', 'text-indigo-400');
-                plusBtn.classList.replace('text-blue-400', 'text-indigo-400');
-                saveBtn.classList.replace('bg-blue-600', 'bg-indigo-600');
-                saveBtn.classList.replace('hover:bg-blue-500', 'hover:bg-indigo-500');
-                saveBtn.classList.replace('active:bg-blue-700', 'active:bg-indigo-700');
-                saveBtn.classList.replace('shadow-[0_0_20px_rgba(37,99,235,0.3)]', 'shadow-[0_0_20px_rgba(79,70,229,0.3)]');
-            }
-        }
-
-        function setFilter(type) {
-            currentFilter = type;
-            periodsAgo = 0; // Al cambiar de filtro, volver al presente
-            
-            // Actualizar estilos de los botones (indicador visual de activo)
-            ['week', 'month', 'year'].forEach(f => {
-                const btn = document.getElementById(`btn-${f}`);
-                if (f === type) {
-                    btn.classList.remove('text-slate-400', 'hover:text-slate-200');
-                    btn.classList.add('bg-blue-600', 'text-white');
-                } else {
-                    btn.classList.remove('bg-blue-600', 'text-white');
-                    btn.classList.add('text-slate-400', 'hover:text-slate-200');
-                }
-            });
-
-            updateChartAndRange();
+            document.getElementById('currentDateDisplay').innerHTML =
+                `<i data-lucide="calendar" class="w-4 h-4"></i> ${now.toLocaleDateString('es-ES', options)}`;
+            // Las etiquetas de panel siguen la fecha de entrada (hoy u otra)
+            updateEntryDateLabels();
+            refreshIcons();
         }
 
         function updateWeightDisplay() {
             document.getElementById('weightDisplay').textContent = currentWeight.toFixed(1);
         }
 
-        function adjustWeight(amount) {
-            currentWeight += amount;
-            // Prevenir pesos ilógicos
-            if(currentWeight < 30) currentWeight = 30;
-            if(currentWeight > 300) currentWeight = 300;
-            updateWeightDisplay();
-        }
-
-        function renderHistory() {
-            const list = document.getElementById('historyList');
-            list.innerHTML = '';
-            
-            // Mostrar los últimos 3 registros ordenados por fecha descendente
-            const recentRecords = [...records].reverse().slice(0, 3);
-            
-            recentRecords.forEach(record => {
-                const li = document.createElement('li');
-                li.className = "flex justify-between items-center p-3 rounded-xl bg-slate-800/50 border border-slate-700/30";
-                
-                const dateString = record.date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' });
-                
-                let weightHTML = '';
-                if (record.weight) weightHTML += `<span class="font-medium text-blue-400 text-xs text-right block">Día: ${record.weight.toFixed(1)} kg</span>`;
-                if (record.nightWeight) weightHTML += `<span class="font-medium text-indigo-400 text-xs text-right block">Noche: ${record.nightWeight.toFixed(1)} kg</span>`;
-                
-                li.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-2 h-2 rounded-full bg-slate-500"></div>
-                        <span class="text-slate-300 text-sm">${dateString}</span>
-                    </div>
-                    <div class="flex flex-col gap-0.5">
-                        ${weightHTML}
-                    </div>
-                `;
-                list.appendChild(li);
-            });
-        }
-
-        function saveRecord() {
-            const now = new Date();
-            const todayStr = now.toLocaleDateString('es-ES');
-            let val = parseFloat(currentWeight.toFixed(1));
-
-            // Buscar si ya hay un registro de hoy
-            let todayRecord = records.find(r => r.date.toLocaleDateString('es-ES') === todayStr);
-
-            if (todayRecord) {
-                if (currentWeightTime === 'morning') {
-                    todayRecord.weight = val;
-                    if (!todayRecord.nightWeight) todayRecord.nightWeight = val;
-                } else {
-                    todayRecord.nightWeight = val;
-                    if (!todayRecord.weight) todayRecord.weight = val;
-                }
-                todayRecord.date = now; // Actualizar con la hora más reciente
-            } else {
-                let newRecord = { date: now };
-                if (currentWeightTime === 'morning') {
-                    newRecord.weight = val;
-                    newRecord.nightWeight = val;
-                } else {
-                    newRecord.nightWeight = val;
-                    newRecord.weight = val;
-                }
-                records.push(newRecord);
-                records.sort((a, b) => a.date - b.date);
-            }
-            
-            // Recalcular datos interpolados
-            allRecords = buildCompleteRecords();
-
-            // Actualizar interfaz
-            periodsAgo = 0; // Regresar al presente si estábamos viendo el pasado
-            updateChartAndRange();
-            renderHistory();
-            
-            // Feedback visual del botón
-            const btnText = document.getElementById('saveBtnText');
-            const originalText = btnText.innerText;
-            btnText.innerText = "¡Guardado!";
-            setTimeout(() => {
-                btnText.innerText = originalText;
-            }, 2000);
-        }
-
-        function undoRecord() {
-            if (records.length > 0) {
-                records.pop(); // Elimina el último registro de peso
-                
-                // Recalcular datos interpolados
-                allRecords = buildCompleteRecords();
-
-                // Actualizar interfaz
-                updateChartAndRange();
-                renderHistory();
-                
-                const btnText = document.getElementById('saveBtnText');
-                const originalText = btnText.innerText;
-                btnText.innerText = "¡Corregido!";
-                setTimeout(() => btnText.innerText = originalText, 2000);
-            }
-        }
-
-        // --- Funciones de Cintura ---
         function updateWaistDisplay() {
             document.getElementById('waistDisplay').textContent = currentWaist.toFixed(1);
         }
 
+        function adjustWeight(amount) {
+            currentWeight = Math.min(300, Math.max(30, +(currentWeight + amount).toFixed(1)));
+            updateWeightDisplay();
+        }
+
         function adjustWaist(amount) {
-            currentWaist += amount;
-            if(currentWaist < 40) currentWaist = 40;
-            if(currentWaist > 250) currentWaist = 250;
+            currentWaist = Math.min(250, Math.max(40, +(currentWaist + amount).toFixed(1)));
             updateWaistDisplay();
         }
 
+        function setWeightTime(time) {
+            currentWeightTime = time;
+            const btnMorning = document.getElementById('btn-time-morning');
+            const btnNight = document.getElementById('btn-time-night');
+            const minusBtn = document.getElementById('btn-minus-weight');
+            const plusBtn = document.getElementById('btn-plus-weight');
+            const saveBtn = document.getElementById('btn-save-weight');
+
+            const morningOn = time === 'morning';
+            btnMorning.className = morningOn
+                ? 'text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors flex items-center gap-1.5'
+                : 'text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5';
+            btnNight.className = !morningOn
+                ? 'text-xs px-3 py-1 rounded-md bg-indigo-600 text-white transition-colors flex items-center gap-1.5'
+                : 'text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1.5';
+
+            const accent = morningOn ? 'text-blue-400' : 'text-indigo-400';
+            minusBtn.className = `w-14 h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 flex items-center justify-center text-3xl ${accent} transition-all shadow-inner border border-slate-600/30`;
+            plusBtn.className = minusBtn.className;
+            saveBtn.className = morningOn
+                ? 'flex-1 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)]'
+                : 'flex-1 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium py-4 rounded-2xl transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(79,70,229,0.3)]';
+
+            // Prefill con el valor ya guardado en la fecha de entrada
+            loadValuesForEntryDate();
+            persist();
+            refreshIcons();
+        }
+
+        // —— Peso: guardar / deshacer ——
+        function saveRecord() {
+            const dayISO = getEntryDateISO();
+            const val = +currentWeight.toFixed(1);
+            undoStack.push(JSON.parse(JSON.stringify(records)));
+
+            let rec = records.find(r => r.date === dayISO);
+            if (!rec) {
+                rec = { date: dayISO };
+                records.push(rec);
+            }
+            if (currentWeightTime === 'morning') {
+                rec.weight = val;
+            } else {
+                rec.nightWeight = val;
+            }
+
+            records.sort((a, b) => a.date.localeCompare(b.date));
+            allRecords = buildCompleteRecords();
+            periodsAgo = 0;
+            persist();
+            updateChartAndRange();
+            renderHistory();
+            updateStats();
+            updateEntryDateLabels();
+
+            const btnText = document.getElementById('saveBtnText');
+            btnText.textContent = '¡Guardado!';
+            setTimeout(() => { btnText.textContent = 'Guardar peso'; }, 1800);
+            const when = currentWeightTime === 'morning' ? 'día' : 'noche';
+            const dayLabel = dayISO === toISODate(new Date()) ? 'hoy' : dayISO;
+            showToast(`Peso de ${when} (${dayLabel}): ${val} kg`);
+        }
+
+        function undoRecord() {
+            if (undoStack.length) {
+                records = undoStack.pop();
+            } else if (records.length) {
+                // Quitar el último valor del día más reciente (noche si existe, si no día)
+                const last = records[records.length - 1];
+                if (last.nightWeight != null && last.weight != null) {
+                    delete last.nightWeight;
+                } else {
+                    records.pop();
+                }
+            } else {
+                showToast('No hay nada que deshacer');
+                return;
+            }
+            allRecords = buildCompleteRecords();
+            persist();
+            updateChartAndRange();
+            renderHistory();
+            updateStats();
+            showToast('Registro de peso deshecho');
+            const btnText = document.getElementById('saveBtnText');
+            btnText.textContent = '¡Corregido!';
+            setTimeout(() => { btnText.textContent = 'Guardar peso'; }, 1800);
+        }
+
+        // —— Cintura ——
         function saveWaistRecord() {
-            waistRecords.push({ date: new Date(), size: parseFloat(currentWaist.toFixed(1)) });
-            
+            waistUndoStack.push(JSON.parse(JSON.stringify(waistRecords)));
+            const dayISO = getEntryDateISO();
+            const val = +currentWaist.toFixed(1);
+            const existing = waistRecords.find(r => r.date === dayISO);
+            if (existing) existing.size = val;
+            else waistRecords.push({ date: dayISO, size: val });
+            waistRecords.sort((a, b) => a.date.localeCompare(b.date));
+            persist();
             if (waistChart) {
                 waistChart.data = getWaistChartData();
                 waistChart.update();
             }
-            
+            updateStats();
+            renderHistory();
+            updateEntryDateLabels();
             const btnText = document.getElementById('saveWaistBtnText');
-            const originalText = btnText.innerText;
-            btnText.innerText = "¡Guardado!";
-            setTimeout(() => btnText.innerText = originalText, 2000);
+            btnText.textContent = '¡Guardado!';
+            setTimeout(() => { btnText.textContent = 'Guardar cintura'; }, 1800);
+            const dayLabel = dayISO === toISODate(new Date()) ? 'hoy' : dayISO;
+            showToast(`Cintura (${dayLabel}): ${val} cm`);
         }
 
         function undoWaistRecord() {
-            if (waistRecords.length > 0) {
-                waistRecords.pop(); // Eliminar el último registro
-                
-                if (waistChart) {
-                    waistChart.data = getWaistChartData();
-                    waistChart.update();
-                }
-                
-                const btnText = document.getElementById('saveWaistBtnText');
-                const originalText = btnText.innerText;
-                btnText.innerText = "¡Corregido!";
-                setTimeout(() => btnText.innerText = originalText, 2000);
+            if (waistUndoStack.length) {
+                waistRecords = waistUndoStack.pop();
+            } else if (waistRecords.length) {
+                waistRecords.pop();
+            } else {
+                showToast('No hay nada que deshacer');
+                return;
             }
+            persist();
+            if (waistChart) {
+                waistChart.data = getWaistChartData();
+                waistChart.update();
+            }
+            updateStats();
+            renderHistory();
+            showToast('Registro de cintura deshecho');
         }
 
         function toggleWaistChart() {
             isWaistChartVisible = !isWaistChartVisible;
             const container = document.getElementById('waistChartContainer');
-            
             if (isWaistChartVisible) {
                 container.classList.remove('hidden');
                 if (!waistChart) initWaistChart();
+                else {
+                    waistChart.data = getWaistChartData();
+                    waistChart.update();
+                }
             } else {
                 container.classList.add('hidden');
             }
@@ -832,16 +1048,16 @@
                         x: { grid: { display: false }, border: { display: false } }
                     },
                     elements: {
-                        line: { tension: 0.4, borderColor: '#10B981', borderWidth: 3 }, // Verde esmeralda
+                        line: { tension: 0.4, borderColor: '#10B981', borderWidth: 3 },
                         point: { radius: 4, backgroundColor: '#34D399', borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
                     }
                 }
             });
         }
-        
+
         function getWaistChartData() {
             return {
-                labels: waistRecords.map(r => r.date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })),
+                labels: waistRecords.map(r => parseISODate(r.date).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })),
                 datasets: [{
                     label: 'Cintura (cm)',
                     data: waistRecords.map(r => r.size),
@@ -851,16 +1067,447 @@
             };
         }
 
-        // Iniciar la aplicación
-        window.onload = function() {
-            updateDateTime();
-            setInterval(updateDateTime, 60000); // Actualizar minuto a minuto
+        // —— Historial y stats ——
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            list.innerHTML = '';
+            const recent = [...records].reverse().slice(0, 8);
+            document.getElementById('recordCountLabel').textContent =
+                `${records.length} día${records.length === 1 ? '' : 's'} · ${waistRecords.length} cintura`;
+
+            if (!recent.length) {
+                list.innerHTML = '<li class="text-slate-500 text-sm px-2">Aún no hay registros de peso. ¡Guarda el primero!</li>';
+                return;
+            }
+
+            recent.forEach(record => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center p-3 rounded-xl bg-slate-800/50 border border-slate-700/30';
+                const dateString = parseISODate(record.date).toLocaleDateString('es-ES', {
+                    weekday: 'short', month: 'short', day: 'numeric'
+                });
+                let weightHTML = '';
+                if (record.weight != null) {
+                    weightHTML += `<span class="font-medium text-blue-400 text-xs text-right block">Día: ${Number(record.weight).toFixed(1)} kg</span>`;
+                }
+                if (record.nightWeight != null) {
+                    weightHTML += `<span class="font-medium text-indigo-400 text-xs text-right block">Noche: ${Number(record.nightWeight).toFixed(1)} kg</span>`;
+                }
+                li.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 rounded-full bg-slate-500"></div>
+                        <span class="text-slate-300 text-sm capitalize">${dateString}</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">${weightHTML || '<span class="text-slate-500 text-xs">—</span>'}</div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function updateStats() {
+            const last = records.length ? records[records.length - 1] : null;
+            document.getElementById('statLastDay').textContent =
+                last && last.weight != null ? last.weight.toFixed(1) + ' kg' : '—';
+            document.getElementById('statLastNight').textContent =
+                last && last.nightWeight != null ? last.nightWeight.toFixed(1) + ' kg' : '—';
+
+            // Cambio en 7 días (peso día)
+            let delta = '—';
+            if (records.length >= 2) {
+                const withDay = records.filter(r => r.weight != null);
+                if (withDay.length >= 2) {
+                    const latest = withDay[withDay.length - 1];
+                    const target = parseISODate(latest.date);
+                    target.setDate(target.getDate() - 7);
+                    let older = withDay[0];
+                    for (let i = withDay.length - 1; i >= 0; i--) {
+                        if (parseISODate(withDay[i].date) <= target) {
+                            older = withDay[i];
+                            break;
+                        }
+                        older = withDay[i];
+                    }
+                    if (older && older !== latest) {
+                        const d = latest.weight - older.weight;
+                        delta = (d > 0 ? '+' : '') + d.toFixed(1) + ' kg';
+                        const el = document.getElementById('statDelta7');
+                        el.className = 'text-lg font-semibold ' + (d < 0 ? 'text-emerald-400' : d > 0 ? 'text-rose-400' : 'text-slate-200');
+                        el.textContent = delta;
+                    } else {
+                        document.getElementById('statDelta7').textContent = '—';
+                        document.getElementById('statDelta7').className = 'text-lg font-semibold text-slate-200';
+                    }
+                } else {
+                    document.getElementById('statDelta7').textContent = '—';
+                }
+            } else {
+                document.getElementById('statDelta7').textContent = '—';
+            }
+
+            const lastW = waistRecords.length ? waistRecords[waistRecords.length - 1] : null;
+            document.getElementById('statWaist').textContent =
+                lastW ? lastW.size.toFixed(1) + ' cm' : '—';
+        }
+
+        // —— Gráfica de peso ——
+        function buildCompleteRecords() {
+            if (!records.length) return [];
+            const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
+            const complete = [];
+
+            for (let i = 0; i < sorted.length - 1; i++) {
+                const curr = sorted[i];
+                const next = sorted[i + 1];
+                complete.push({
+                    date: parseISODate(curr.date),
+                    weight: curr.weight,
+                    nightWeight: curr.nightWeight,
+                    isInterpolated: false
+                });
+
+                const currDate = parseISODate(curr.date);
+                const nextDate = parseISODate(next.date);
+                const diffDays = Math.round((nextDate - currDate) / 86400000);
+
+                if (diffDays > 1) {
+                    const w0 = curr.weight ?? curr.nightWeight;
+                    const w1 = next.weight ?? next.nightWeight;
+                    const n0 = curr.nightWeight ?? curr.weight;
+                    const n1 = next.nightWeight ?? next.weight;
+                    const weightStep = (w0 != null && w1 != null) ? (w1 - w0) / diffDays : 0;
+                    const nightStep = (n0 != null && n1 != null) ? (n1 - n0) / diffDays : 0;
+
+                    for (let j = 1; j < diffDays; j++) {
+                        const interpDate = new Date(currDate);
+                        interpDate.setDate(interpDate.getDate() + j);
+                        complete.push({
+                            date: interpDate,
+                            weight: w0 != null ? w0 + weightStep * j : null,
+                            nightWeight: n0 != null ? n0 + nightStep * j : null,
+                            isInterpolated: true
+                        });
+                    }
+                }
+            }
+
+            const last = sorted[sorted.length - 1];
+            complete.push({
+                date: parseISODate(last.date),
+                weight: last.weight,
+                nightWeight: last.nightWeight,
+                isInterpolated: false
+            });
+            return complete;
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            Chart.defaults.color = '#94A3B8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            weightChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: [], datasets: [] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleColor: '#F8FAFC',
+                            bodyColor: '#60A5FA',
+                            displayColors: false,
+                            padding: 12,
+                            cornerRadius: 12
+                        }
+                    },
+                    scales: {
+                        y: { grid: { color: '#334155', borderDash: [5, 5] }, border: { display: false } },
+                        x: { grid: { display: false }, border: { display: false } }
+                    },
+                    elements: {
+                        line: { tension: 0.35, borderWidth: 3 },
+                        point: { radius: 4, borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
+                    }
+                }
+            });
+            updateChartAndRange();
+        }
+
+        function navigatePeriod(direction) {
+            periodsAgo += direction;
+            if (periodsAgo < 0) periodsAgo = 0;
+            updateChartAndRange();
+        }
+
+        function cycleDisplayMode() {
+            currentDisplayMode = (currentDisplayMode + 1) % 3;
+            persist();
+            updateChartAndRange();
+            const labels = ['Solo día', 'Solo noche', 'Día y noche'];
+            showToast(labels[currentDisplayMode]);
+        }
+
+        function togglePoints() {
+            showPoints = !showPoints;
+            persist();
+            updateChartAndRange();
+            showToast(showPoints ? 'Puntos visibles' : 'Solo línea');
+        }
+
+        function setFilter(type) {
+            currentFilter = type;
+            periodsAgo = 0;
+            ['week', 'month', 'year'].forEach(f => {
+                const btn = document.getElementById(`btn-${f}`);
+                if (f === type) {
+                    btn.classList.remove('text-slate-400', 'hover:text-slate-200');
+                    btn.classList.add('bg-blue-600', 'text-white');
+                } else {
+                    btn.classList.remove('bg-blue-600', 'text-white');
+                    btn.classList.add('text-slate-400', 'hover:text-slate-200');
+                }
+            });
+            persist();
+            updateChartAndRange();
+        }
+
+        function updateChartAndRange() {
+            if (!weightChart) return;
+            const now = new Date();
+            let startDate, endDate;
+
+            if (currentFilter === 'week') {
+                endDate = new Date(now.getTime() - periodsAgo * 7 * 86400000);
+                startDate = new Date(endDate.getTime() - 7 * 86400000);
+            } else if (currentFilter === 'month') {
+                endDate = new Date(now);
+                endDate.setMonth(now.getMonth() - periodsAgo);
+                startDate = new Date(endDate);
+                startDate.setMonth(startDate.getMonth() - 1);
+            } else {
+                endDate = new Date(now);
+                endDate.setFullYear(now.getFullYear() - periodsAgo);
+                startDate = new Date(endDate);
+                startDate.setFullYear(startDate.getFullYear() - 1);
+            }
+
+            if (currentFilter === 'year') {
+                document.getElementById('periodLabel').textContent =
+                    `${startDate.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })} – ${endDate.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}`;
+            } else {
+                const o = { day: 'numeric', month: 'short' };
+                document.getElementById('periodLabel').textContent =
+                    `${startDate.toLocaleDateString('es-ES', o)} – ${endDate.toLocaleDateString('es-ES', o)}`;
+            }
+
+            const btnNext = document.getElementById('btn-next');
+            if (periodsAgo === 0) {
+                btnNext.disabled = true;
+                btnNext.className = 'p-1 rounded text-slate-600 cursor-not-allowed transition-all';
+            } else {
+                btnNext.disabled = false;
+                btnNext.className = 'p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all';
+            }
+
+            const filtered = allRecords.filter(r => r.date > startDate && r.date <= endDate);
+            const dateOptions = currentFilter === 'year'
+                ? { month: 'short', year: '2-digit' }
+                : { month: 'short', day: 'numeric' };
+
+            const grayLine = '#475569';
+            const grayPoint = '#64748B';
+            weightChart.options.plugins.tooltip.callbacks = {
+                label(context) {
+                    let label = (context.dataset.label || '') + ': ';
+                    if (context.parsed.y != null) label += context.parsed.y.toFixed(1) + ' kg';
+                    if (filtered[context.dataIndex]?.isInterpolated) label += ' (estimado)';
+                    return label;
+                }
+            };
+
+            const datasets = [];
+            if (currentDisplayMode === 0 || currentDisplayMode === 2) {
+                datasets.push({
+                    label: 'Día',
+                    data: filtered.map(r => r.weight),
+                    fill: currentDisplayMode === 0,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: '#3B82F6',
+                    pointRadius: showPoints ? 4 : 0,
+                    pointHoverRadius: showPoints ? 6 : 5,
+                    pointBackgroundColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayPoint : '#60A5FA',
+                    pointBorderColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
+                    segment: {
+                        borderColor: ctx =>
+                            (filtered[ctx.p0DataIndex]?.isInterpolated || filtered[ctx.p1DataIndex]?.isInterpolated)
+                                ? grayLine : '#3B82F6',
+                        borderDash: ctx =>
+                            (filtered[ctx.p0DataIndex]?.isInterpolated || filtered[ctx.p1DataIndex]?.isInterpolated)
+                                ? [5, 5] : undefined
+                    },
+                    spanGaps: true
+                });
+            }
+            if (currentDisplayMode === 1 || currentDisplayMode === 2) {
+                datasets.push({
+                    label: 'Noche',
+                    data: filtered.map(r => r.nightWeight),
+                    fill: currentDisplayMode === 1,
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderColor: '#6366F1',
+                    pointRadius: showPoints ? 4 : 0,
+                    pointHoverRadius: showPoints ? 6 : 5,
+                    pointBackgroundColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayPoint : '#818CF8',
+                    pointBorderColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
+                    segment: {
+                        borderColor: ctx =>
+                            (filtered[ctx.p0DataIndex]?.isInterpolated || filtered[ctx.p1DataIndex]?.isInterpolated)
+                                ? grayLine : '#6366F1',
+                        borderDash: ctx =>
+                            (filtered[ctx.p0DataIndex]?.isInterpolated || filtered[ctx.p1DataIndex]?.isInterpolated)
+                                ? [5, 5] : undefined
+                    },
+                    spanGaps: true
+                });
+            }
+
+            weightChart.data = {
+                labels: filtered.map(r => r.date.toLocaleDateString('es-ES', dateOptions)),
+                datasets
+            };
+            weightChart.update();
+        }
+
+        function cycleExpandChart() {
+            const card = document.getElementById('chartCard');
+            const wrapper = document.getElementById('canvasWrapper');
+            const icon = document.getElementById('expandIcon');
+            chartExpandState = (chartExpandState + 1) % 4;
+
+            if (chartExpandState === 0) {
+                card.classList.remove('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
+                card.classList.add('shadow-2xl');
+                wrapper.className = 'relative w-full transition-all duration-300 h-72 sm:h-80';
+                icon.setAttribute('data-lucide', 'maximize');
+            } else if (chartExpandState === 1) {
+                wrapper.className = 'relative w-full transition-all duration-300 h-80 sm:h-96';
+                icon.setAttribute('data-lucide', 'zoom-in');
+            } else if (chartExpandState === 2) {
+                wrapper.className = 'relative w-full transition-all duration-300 h-96 sm:h-[30rem]';
+                icon.setAttribute('data-lucide', 'maximize-2');
+            } else {
+                card.classList.add('fixed', 'inset-4', 'sm:inset-8', 'z-50', 'flex', 'flex-col', 'overflow-hidden', 'shadow-[0_0_0_100vmax_rgba(11,17,32,0.9)]');
+                card.classList.remove('shadow-2xl');
+                wrapper.className = 'relative w-full transition-all duration-300 flex-1 min-h-0 mt-4';
+                icon.setAttribute('data-lucide', 'minimize');
+            }
+            refreshIcons();
+            if (weightChart) setTimeout(() => weightChart.resize(), 300);
+        }
+
+        // —— Import / export ——
+        function exportData() {
+            const blob = new Blob([JSON.stringify(serializeState(), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `el-proceso-peso-${toISODate(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('JSON exportado');
+        }
+
+        function importData(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                    loadState();
+                    allRecords = buildCompleteRecords();
+                    updateWeightDisplay();
+                    updateWaistDisplay();
+                    setWeightTime(currentWeightTime);
+                    setFilter(currentFilter);
+                    if (waistChart) {
+                        waistChart.data = getWaistChartData();
+                        waistChart.update();
+                    }
+                    updateStats();
+                    renderHistory();
+                    showToast('Datos importados');
+                } catch (e) {
+                    console.error(e);
+                    showToast('Archivo JSON no válido');
+                }
+            };
+            reader.readAsText(file);
+            ev.target.value = '';
+        }
+
+        function resetToSeed() {
+            if (!confirm('¿Restaurar los datos de demostración? Se sobrescribirán los registros actuales en este navegador.')) return;
+            applySeed(true);
+            undoStack = [];
+            waistUndoStack = [];
+            allRecords = buildCompleteRecords();
             updateWeightDisplay();
-            updateWaistDisplay(); // Inicializar display de cintura
-            allRecords = buildCompleteRecords(); // Generar datos hipotéticos
-            initChart();
-            setFilter('year'); // Forzar la vista de "Año" para que se vean todos los datos por defecto al cargar
+            updateWaistDisplay();
+            setFilter('year');
+            if (waistChart) {
+                waistChart.data = getWaistChartData();
+                waistChart.update();
+            }
+            updateStats();
             renderHistory();
+            showToast('Demo restaurada');
+        }
+
+        function clearAllData() {
+            if (!confirm('¿Borrar TODOS los registros de peso y cintura de este navegador?')) return;
+            records = [];
+            waistRecords = [];
+            undoStack = [];
+            waistUndoStack = [];
+            allRecords = [];
+            persist();
+            updateChartAndRange();
+            if (waistChart) {
+                waistChart.data = getWaistChartData();
+                waistChart.update();
+            }
+            updateStats();
+            renderHistory();
+            showToast('Datos borrados');
+        }
+
+        // —— Inicio ——
+        window.onload = function () {
+            const hadSaved = loadState();
+            applyTheme();
+            applyWidth();
+            applyLayout();
+
+            const entryInput = document.getElementById('entryDate');
+            if (entryInput) entryInput.max = toISODate(new Date());
+
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            updateWeightDisplay();
+            updateWaistDisplay();
+            allRecords = buildCompleteRecords();
+            initChart();
+            setFilter(currentFilter || 'year');
+            setWeightTime(currentWeightTime || 'morning');
+            renderHistory();
+            updateStats();
+            updateEntryDateLabels();
+            refreshIcons();
+            if (hadSaved) showToast('Datos recuperados de la última sesión');
+            else showToast('Primera visita: se cargó el historial de ejemplo');
         };
     </script>
 </body>
