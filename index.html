@@ -234,6 +234,181 @@
             border-radius: 0.85rem;
             padding: 0.65rem 0.85rem;
         }
+
+        /* Tooltip grande al pasar el cursor por la gráfica */
+        #chartCard { position: relative; }
+        .chart-hover-tip {
+            position: absolute;
+            z-index: 40;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, -110%) scale(0.96);
+            transition: opacity 0.12s ease, transform 0.12s ease;
+            min-width: 9.5rem;
+            padding: 0.85rem 1.1rem;
+            border-radius: 1rem;
+            background: color-mix(in srgb, var(--bg-card) 92%, #000);
+            border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .chart-hover-tip.visible {
+            opacity: 1;
+            transform: translate(-50%, -120%) scale(1);
+        }
+        .chart-hover-tip .tip-date {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: var(--text);
+            margin-bottom: 0.35rem;
+            text-transform: capitalize;
+            line-height: 1.25;
+        }
+        .chart-hover-tip .tip-weight {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+        .chart-hover-tip .tip-weight span {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-left: 0.15rem;
+        }
+        .chart-hover-tip .tip-sub {
+            margin-top: 0.35rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+        .chart-hover-tip .tip-badge {
+            display: inline-block;
+            margin-top: 0.4rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+            color: var(--text-muted);
+        }
+
+        .view-mode-btn.active {
+            background: var(--accent) !important;
+            color: #fff !important;
+        }
+
+        /* Calendario de calor (heatmap) */
+        .heatmap-wrap {
+            overflow-x: auto;
+            padding-bottom: 0.25rem;
+        }
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(2.1rem, 1fr));
+            gap: 0.28rem;
+            max-width: 28rem;
+            margin: 0 auto;
+        }
+        .heatmap-dow {
+            font-size: 0.62rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding-bottom: 0.15rem;
+        }
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 0.45rem;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.92);
+            cursor: default;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            min-height: 2.15rem;
+            position: relative;
+        }
+        .heatmap-cell.empty {
+            background: color-mix(in srgb, var(--bg-muted) 70%, transparent);
+            border-color: var(--border);
+            color: transparent;
+            pointer-events: none;
+        }
+        .heatmap-cell:not(.empty):hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 2px var(--accent);
+            z-index: 2;
+        }
+        .heatmap-cell .hm-day { font-size: 0.58rem; opacity: 0.85; line-height: 1; }
+        .heatmap-cell .hm-kg { font-size: 0.68rem; font-weight: 700; line-height: 1.15; margin-top: 0.1rem; }
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            margin-top: 0.85rem;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+        .heatmap-legend span.sw {
+            width: 0.85rem;
+            height: 0.85rem;
+            border-radius: 0.25rem;
+            display: inline-block;
+        }
+        .heatmap-month-label {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.65rem;
+            text-transform: capitalize;
+        }
+
+        /* Tabla compacta de detalle */
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .detail-table th {
+            text-align: left;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            padding: 0.4rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+        }
+        .detail-table td {
+            padding: 0.45rem 0.5rem;
+            border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+            font-variant-numeric: tabular-nums;
+        }
+        .detail-table tr:hover td {
+            background: color-mix(in srgb, var(--accent) 8%, transparent);
+        }
+        .detail-scroll {
+            max-height: 22rem;
+            overflow-y: auto;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-start sm:items-center justify-center p-3 sm:p-6" data-theme="navy" data-width="md" data-layout="vertical">
@@ -294,7 +469,7 @@
         <div id="chartCard" class="panel-chart card-bg rounded-3xl p-5 shadow-2xl border transition-all duration-300">
             <div class="flex flex-col gap-3 mb-4">
                 <div class="flex justify-between items-center flex-wrap gap-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <h2 class="text-slate-300 text-sm font-medium">Historial de peso</h2>
                         <button type="button" onclick="cycleExpandChart()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all border border-slate-700/50" title="Tamaño del gráfico">
                             <i data-lucide="maximize" id="expandIcon" class="w-4 h-4"></i>
@@ -310,6 +485,18 @@
                         <button type="button" onclick="setFilter('week')" id="btn-week" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Sem.</button>
                         <button type="button" onclick="setFilter('month')" id="btn-month" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Mes</button>
                         <button type="button" onclick="setFilter('year')" id="btn-year" class="text-xs px-3 py-1 rounded-md bg-blue-600 text-white transition-colors">Año</button>
+                        <button type="button" onclick="setFilter('all')" id="btn-all" class="text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors">Todo</button>
+                    </div>
+                </div>
+
+                <!-- Modos de visualización -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] uppercase tracking-wider text-muted mr-1">Vista</span>
+                    <div class="flex bg-slate-800 rounded-lg p-1 gap-1">
+                        <button type="button" onclick="setChartView('line')" id="btn-view-line" class="view-mode-btn active text-xs px-3 py-1 rounded-md text-white transition-colors" title="Línea de evolución">Línea</button>
+                        <button type="button" onclick="setChartView('weeks')" id="btn-view-weeks" class="view-mode-btn text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors" title="Media por semana">Semanas</button>
+                        <button type="button" onclick="setChartView('calendar')" id="btn-view-calendar" class="view-mode-btn text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors" title="Calendario de calor">Calendario</button>
+                        <button type="button" onclick="setChartView('table')" id="btn-view-table" class="view-mode-btn text-xs px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition-colors" title="Tabla detallada">Tabla</button>
                     </div>
                 </div>
 
@@ -323,10 +510,56 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Tooltip grande compartido (línea / semanas / calendario) -->
+            <div id="chartHoverTip" class="chart-hover-tip" aria-hidden="true">
+                <div class="tip-date" id="tipDate">—</div>
+                <div class="tip-weight" id="tipWeight">—<span>kg</span></div>
+                <div class="tip-sub" id="tipSub"></div>
+                <div class="tip-badge" id="tipBadge" style="display:none"></div>
+            </div>
+
+            <!-- Vista línea / semanas (canvas) -->
             <div id="canvasWrapper" class="h-72 sm:h-80 relative w-full transition-all duration-300">
                 <canvas id="weightChart"></canvas>
             </div>
-            <p class="text-[10px] text-slate-500 mt-3 text-center">Línea continua = real · discontinua gris = interpolado entre huecos</p>
+
+            <!-- Vista calendario heatmap -->
+            <div id="calendarView" class="hidden">
+                <div class="heatmap-month-label" id="heatmapMonthLabel"></div>
+                <div class="heatmap-wrap">
+                    <div class="heatmap-grid" id="heatmapGrid"></div>
+                </div>
+                <div class="heatmap-legend">
+                    <span>Más alto</span>
+                    <span class="sw" style="background:#ef4444"></span>
+                    <span class="sw" style="background:#f59e0b"></span>
+                    <span class="sw" style="background:#eab308"></span>
+                    <span class="sw" style="background:#22c55e"></span>
+                    <span class="sw" style="background:#06b6d4"></span>
+                    <span>Más bajo</span>
+                </div>
+                <p class="text-[10px] text-muted mt-3 text-center">Color según peso del día · pasa el cursor para ver fecha y kg</p>
+            </div>
+
+            <!-- Vista tabla -->
+            <div id="tableView" class="hidden">
+                <div class="detail-scroll">
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Día</th>
+                                <th>Noche</th>
+                                <th>Δ día</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p id="chartHint" class="text-[10px] text-slate-500 mt-3 text-center">Línea continua = real · discontinua = interpolado · cursor = fecha y peso grandes</p>
         </div>
 
         <!-- Registro de peso -->
@@ -451,15 +684,19 @@
                     <input type="file" accept="application/json,.json" class="hidden" onchange="importData(event)">
                 </label>
                 <button type="button" onclick="resetToSeed()" class="tool-btn">
-                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar demo
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Cargar JSON completo
+                </button>
+                <button type="button" onclick="loadFromJsonFile()" class="tool-btn">
+                    <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Recargar desde carpeta
                 </button>
                 <button type="button" onclick="clearAllData()" class="tool-btn" style="color: var(--danger)">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Borrar todo
                 </button>
             </div>
             <p class="text-[11px] text-muted mt-3 leading-relaxed">
-                Al guardar peso o cintura se escribe en <code style="color: var(--text-muted)">localStorage</code>.
-                Al reabrir la página se cargan automáticamente. Usa «Otra fecha» para rellenar huecos del pasado.
+                Datos del snapshot <code style="color: var(--text-muted)">el-proceso-peso-2026-07-22.json</code>
+                (124 días, hasta 78 kg). Al guardar se escribe en <code style="color: var(--text-muted)">localStorage</code>.
+                Vistas: línea, medias semanales, calendario de calor y tabla.
             </p>
         </div>
 
@@ -469,7 +706,9 @@
     <div id="toast" class="toast px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-slate-100 shadow-xl"></div>
 
     <script>
-        const STORAGE_KEY = 'el-proceso-peso-v1';
+        const STORAGE_KEY = 'el-proceso-peso-v2';
+
+        const EMBEDDED_SNAPSHOT = {"version":1,"savedAt":"2026-07-22T14:45:50.354Z","records":[{"date":"2025-08-11","weight":98,"nightWeight":98.3},{"date":"2025-08-12","weight":97,"nightWeight":97.47},{"date":"2025-08-13","weight":96.4,"nightWeight":97.04},{"date":"2025-08-14","weight":95.7,"nightWeight":96.01},{"date":"2025-08-15","weight":95.5,"nightWeight":95.98},{"date":"2025-08-16","weight":95.3,"nightWeight":95.95},{"date":"2025-08-17","weight":95.1,"nightWeight":95.42},{"date":"2025-08-18","weight":94.9,"nightWeight":95.39},{"date":"2025-08-19","weight":94.75,"nightWeight":95.41},{"date":"2025-08-20","weight":94.6,"nightWeight":94.93},{"date":"2025-08-21","weight":94.4,"nightWeight":94.9},{"date":"2025-08-22","weight":94.2,"nightWeight":94.87},{"date":"2025-08-23","weight":93.7,"nightWeight":94.04},{"date":"2025-08-24","weight":94.1,"nightWeight":94.61},{"date":"2025-08-25","weight":94.6,"nightWeight":95.28},{"date":"2025-08-26","weight":93.7,"nightWeight":94.05},{"date":"2025-08-27","weight":92.7,"nightWeight":93.22},{"date":"2025-08-28","weight":93.6,"nightWeight":94.29},{"date":"2025-08-29","weight":93.2,"nightWeight":93.56},{"date":"2025-08-30","weight":93,"nightWeight":93.53},{"date":"2025-08-31","weight":92.85,"nightWeight":93.55},{"date":"2025-09-01","weight":92.7,"nightWeight":93.07},{"date":"2025-09-02","weight":92.5,"nightWeight":93.04},{"date":"2025-09-03","weight":93.1,"nightWeight":93.81},{"date":"2025-09-04","weight":92.9,"nightWeight":93.28},{"date":"2025-09-05","weight":91.95,"nightWeight":92.5},{"date":"2025-09-06","weight":91.75,"nightWeight":92.47},{"date":"2025-09-07","weight":91.55,"nightWeight":91.94},{"date":"2025-09-08","weight":91.35,"nightWeight":91.91},{"date":"2025-09-09","weight":91.15,"nightWeight":91.88},{"date":"2025-09-10","weight":91.05,"nightWeight":91.45},{"date":"2025-09-11","weight":91,"nightWeight":91.57},{"date":"2025-09-12","weight":90.5,"nightWeight":91.24},{"date":"2025-09-13","weight":90.6,"nightWeight":91.01},{"date":"2025-09-14","weight":90.7,"nightWeight":91.28},{"date":"2025-09-15","weight":90.2,"nightWeight":90.95},{"date":"2025-09-16","weight":90,"nightWeight":90.42},{"date":"2025-09-17","weight":89.8,"nightWeight":90.39},{"date":"2025-09-18","weight":89.6,"nightWeight":90.36},{"date":"2025-09-19","weight":89.4,"nightWeight":89.83},{"date":"2025-09-20","weight":89.2,"nightWeight":89.8},{"date":"2025-09-21","weight":89,"nightWeight":89.77},{"date":"2025-09-22","weight":88.8,"nightWeight":89.24},{"date":"2025-09-23","weight":88.6,"nightWeight":89.21},{"date":"2025-09-24","weight":88.4,"nightWeight":89.18},{"date":"2025-09-25","weight":88.2,"nightWeight":88.65},{"date":"2025-09-26","weight":88,"nightWeight":88.62},{"date":"2025-09-27","weight":87.8,"nightWeight":88.59},{"date":"2025-09-28","weight":87.7,"nightWeight":88.16},{"date":"2025-09-29","weight":87.5,"nightWeight":88.13},{"date":"2025-09-30","weight":87.4,"nightWeight":87.7},{"date":"2025-10-01","weight":87.2,"nightWeight":87.67},{"date":"2025-10-02","weight":87,"nightWeight":87.64},{"date":"2025-10-03","weight":86.9,"nightWeight":87.21},{"date":"2025-10-04","weight":86.7,"nightWeight":87.18},{"date":"2025-10-05","weight":86.5,"nightWeight":87.15},{"date":"2025-10-06","weight":86.4,"nightWeight":86.72},{"date":"2025-10-07","weight":86.2,"nightWeight":86.69},{"date":"2025-10-08","weight":86,"nightWeight":86.66},{"date":"2025-10-09","weight":85.9,"nightWeight":86.23},{"date":"2025-10-10","weight":85.7,"nightWeight":86.2},{"date":"2025-10-11","weight":85.5,"nightWeight":86.17},{"date":"2025-10-12","weight":85.4,"nightWeight":85.74},{"date":"2025-10-13","weight":85.2,"nightWeight":85.71},{"date":"2025-10-14","weight":85.1,"nightWeight":85.78},{"date":"2025-10-15","weight":85,"nightWeight":85.35},{"date":"2025-10-16","weight":84.9,"nightWeight":85.42},{"date":"2025-10-17","weight":84.8,"nightWeight":85.49},{"date":"2025-10-18","weight":84.7,"nightWeight":85.06},{"date":"2025-10-19","weight":84.6,"nightWeight":85.13},{"date":"2025-10-20","weight":84.5,"nightWeight":85.2},{"date":"2025-10-21","weight":84.4,"nightWeight":84.77},{"date":"2025-10-22","weight":84.3,"nightWeight":84.84},{"date":"2025-10-23","weight":84.2,"nightWeight":84.91},{"date":"2025-10-24","weight":84.1,"nightWeight":84.48},{"date":"2025-10-25","weight":84,"nightWeight":84.55},{"date":"2025-10-26","weight":83.9,"nightWeight":84.62},{"date":"2025-10-27","weight":83.8,"nightWeight":84.19},{"date":"2025-10-28","weight":83.7,"nightWeight":84.26},{"date":"2025-10-29","weight":83.6,"nightWeight":84.33},{"date":"2025-10-30","weight":83.5,"nightWeight":83.9},{"date":"2025-10-31","weight":83.4,"nightWeight":83.97},{"date":"2025-11-01","weight":83.3,"nightWeight":84.04},{"date":"2025-11-02","weight":83.2,"nightWeight":83.61},{"date":"2025-11-03","weight":83.1,"nightWeight":83.68},{"date":"2025-11-04","weight":83,"nightWeight":83.75},{"date":"2025-11-05","weight":82.95,"nightWeight":83.37},{"date":"2025-11-06","weight":82.9,"nightWeight":83.49},{"date":"2025-11-07","weight":82.85,"nightWeight":83.61},{"date":"2025-11-08","weight":82.8,"nightWeight":83.23},{"date":"2025-11-09","weight":82.75,"nightWeight":83.35},{"date":"2025-11-10","weight":85.1,"nightWeight":85.87},{"date":"2025-11-11","weight":85.05,"nightWeight":85.49},{"date":"2025-11-12","weight":84.95,"nightWeight":85.56},{"date":"2025-11-13","weight":84.75,"nightWeight":85.53},{"date":"2025-11-14","weight":85,"nightWeight":85.45},{"date":"2025-11-15","weight":85.2,"nightWeight":85.82},{"date":"2025-11-16","weight":85.5,"nightWeight":86.29},{"date":"2025-11-17","weight":85.6,"nightWeight":86.06},{"date":"2025-11-18","weight":83.9,"nightWeight":84.53},{"date":"2025-11-19","weight":84.3,"nightWeight":84.6},{"date":"2025-12-02","weight":82.7,"nightWeight":83.17},{"date":"2026-01-04","weight":82.7,"nightWeight":83.34},{"date":"2026-01-05","weight":83,"nightWeight":83.31},{"date":"2026-01-06","weight":82.65,"nightWeight":83.13},{"date":"2026-01-11","weight":82.5,"nightWeight":83.15},{"date":"2026-01-14","weight":82.5,"nightWeight":82.82},{"date":"2026-03-19","weight":84.8,"nightWeight":85.29},{"date":"2026-03-20","weight":85.4,"nightWeight":86.06},{"date":"2026-04-20","weight":88.2,"nightWeight":88.53},{"date":"2026-04-21","weight":87.45,"nightWeight":87.95},{"date":"2026-06-23","weight":79.9},{"date":"2026-06-24","weight":79.9},{"date":"2026-07-01","weight":79.7},{"date":"2026-07-13","nightWeight":81.3},{"date":"2026-07-14","weight":79.5,"nightWeight":80.6},{"date":"2026-07-15","weight":79.3},{"date":"2026-07-16","weight":80},{"date":"2026-07-17","weight":79.6,"nightWeight":79.7},{"date":"2026-07-18","weight":79.1},{"date":"2026-07-19","weight":78.3},{"date":"2026-07-20","weight":79.4,"nightWeight":79.4},{"date":"2026-07-21","weight":78.5},{"date":"2026-07-22","weight":78}],"waistRecords":[{"date":"2026-06-13","size":104},{"date":"2026-06-28","size":102.5},{"date":"2026-07-06","size":101.5},{"date":"2026-07-11","size":100.5},{"date":"2026-07-13","size":95.5},{"date":"2026-07-14","size":94.5},{"date":"2026-07-15","size":94},{"date":"2026-07-16","size":94.5},{"date":"2026-07-20","size":94.5}],"currentWeight":78,"currentWaist":94.5,"currentWeightTime":"morning","currentFilter":"month","currentDisplayMode":0,"showPoints":false,"themeIndex":0,"widthIndex":2,"layoutIndex":1};
 
         const THEMES = [
             { id: 'navy', label: 'Navy' },
@@ -496,68 +735,22 @@
         let customDateMode = false;
         let entryDateISO = null; // null = hoy
 
-        /** Datos de ejemplo (solo se usan la primera vez o al restaurar demo) */
-        const SEED_WEIGHT = [
-            { d: '2025-08-11', w: 98.00 }, { d: '2025-08-12', w: 97.00 }, { d: '2025-08-13', w: 96.40 },
-            { d: '2025-08-14', w: 95.70 }, { d: '2025-08-15', w: 95.50 }, { d: '2025-08-16', w: 95.30 },
-            { d: '2025-08-17', w: 95.10 }, { d: '2025-08-18', w: 94.90 }, { d: '2025-08-19', w: 94.75 },
-            { d: '2025-08-20', w: 94.60 }, { d: '2025-08-21', w: 94.40 }, { d: '2025-08-22', w: 94.20 },
-            { d: '2025-08-23', w: 93.70 }, { d: '2025-08-24', w: 94.10 }, { d: '2025-08-25', w: 94.60 },
-            { d: '2025-08-26', w: 93.70 }, { d: '2025-08-27', w: 92.70 }, { d: '2025-08-28', w: 93.60 },
-            { d: '2025-08-29', w: 93.20 }, { d: '2025-08-30', w: 93.00 }, { d: '2025-08-31', w: 92.85 },
-            { d: '2025-09-01', w: 92.70 }, { d: '2025-09-02', w: 92.50 }, { d: '2025-09-03', w: 93.10 },
-            { d: '2025-09-04', w: 92.90 }, { d: '2025-09-05', w: 91.95 }, { d: '2025-09-06', w: 91.75 },
-            { d: '2025-09-07', w: 91.55 }, { d: '2025-09-08', w: 91.35 }, { d: '2025-09-09', w: 91.15 },
-            { d: '2025-09-10', w: 91.05 }, { d: '2025-09-11', w: 91.00 }, { d: '2025-09-12', w: 90.50 },
-            { d: '2025-09-13', w: 90.60 }, { d: '2025-09-14', w: 90.70 }, { d: '2025-09-15', w: 90.20 },
-            { d: '2025-09-16', w: 90.00 }, { d: '2025-09-17', w: 89.80 }, { d: '2025-09-18', w: 89.60 },
-            { d: '2025-09-19', w: 89.40 }, { d: '2025-09-20', w: 89.20 }, { d: '2025-09-21', w: 89.00 },
-            { d: '2025-09-22', w: 88.80 }, { d: '2025-09-23', w: 88.60 }, { d: '2025-09-24', w: 88.40 },
-            { d: '2025-09-25', w: 88.20 }, { d: '2025-09-26', w: 88.00 }, { d: '2025-09-27', w: 87.80 },
-            { d: '2025-09-28', w: 87.70 }, { d: '2025-09-29', w: 87.50 }, { d: '2025-09-30', w: 87.40 },
-            { d: '2025-10-01', w: 87.20 }, { d: '2025-10-02', w: 87.00 }, { d: '2025-10-03', w: 86.90 },
-            { d: '2025-10-04', w: 86.70 }, { d: '2025-10-05', w: 86.50 }, { d: '2025-10-06', w: 86.40 },
-            { d: '2025-10-07', w: 86.20 }, { d: '2025-10-08', w: 86.00 }, { d: '2025-10-09', w: 85.90 },
-            { d: '2025-10-10', w: 85.70 }, { d: '2025-10-11', w: 85.50 }, { d: '2025-10-12', w: 85.40 },
-            { d: '2025-10-13', w: 85.20 }, { d: '2025-10-14', w: 85.10 }, { d: '2025-10-15', w: 85.00 },
-            { d: '2025-10-16', w: 84.90 }, { d: '2025-10-17', w: 84.80 }, { d: '2025-10-18', w: 84.70 },
-            { d: '2025-10-19', w: 84.60 }, { d: '2025-10-20', w: 84.50 }, { d: '2025-10-21', w: 84.40 },
-            { d: '2025-10-22', w: 84.30 }, { d: '2025-10-23', w: 84.20 }, { d: '2025-10-24', w: 84.10 },
-            { d: '2025-10-25', w: 84.00 }, { d: '2025-10-26', w: 83.90 }, { d: '2025-10-27', w: 83.80 },
-            { d: '2025-10-28', w: 83.70 }, { d: '2025-10-29', w: 83.60 }, { d: '2025-10-30', w: 83.50 },
-            { d: '2025-10-31', w: 83.40 }, { d: '2025-11-01', w: 83.30 }, { d: '2025-11-02', w: 83.20 },
-            { d: '2025-11-03', w: 83.10 }, { d: '2025-11-04', w: 83.00 }, { d: '2025-11-05', w: 82.95 },
-            { d: '2025-11-06', w: 82.90 }, { d: '2025-11-07', w: 82.85 }, { d: '2025-11-08', w: 82.80 },
-            { d: '2025-11-09', w: 82.75 }, { d: '2025-11-10', w: 85.10 }, { d: '2025-11-11', w: 85.05 },
-            { d: '2025-11-12', w: 84.95 }, { d: '2025-11-13', w: 84.75 }, { d: '2025-11-14', w: 85.00 },
-            { d: '2025-11-15', w: 85.20 }, { d: '2025-11-16', w: 85.50 }, { d: '2025-11-17', w: 85.60 },
-            { d: '2025-11-18', w: 83.90 }, { d: '2025-11-19', w: 84.30 }, { d: '2025-12-02', w: 82.70 },
-            { d: '2026-01-04', w: 82.70 }, { d: '2026-01-05', w: 83.00 }, { d: '2026-01-06', w: 82.65 },
-            { d: '2026-01-11', w: 82.50 }, { d: '2026-01-14', w: 82.50 }, { d: '2026-03-19', w: 84.80 },
-            { d: '2026-03-20', w: 85.40 }, { d: '2026-04-20', w: 88.20 }, { d: '2026-04-21', w: 87.45 }
-        ];
-
-        const SEED_WAIST = [
-            { d: daysAgoISO(30), s: 104.0 },
-            { d: daysAgoISO(15), s: 102.5 },
-            { d: daysAgoISO(7), s: 101.5 },
-            { d: daysAgoISO(2), s: 100.5 }
-        ];
-
         // —— Estado ——
-        let currentWeight = 87.5;
+        let currentWeight = 78;
         let currentWeightTime = 'morning';
-        let currentFilter = 'year';
+        let currentFilter = 'month';
         let periodsAgo = 0;
         let currentDisplayMode = 0; // 0 día, 1 noche, 2 ambos
         let showPoints = false;
+        let chartView = 'line'; // line | weeks | calendar | table
         let records = [];
         let allRecords = [];
+        let chartFiltered = []; // cache para tooltips
         let weightChart;
         let chartExpandState = 0;
         let undoStack = [];
 
-        let currentWaist = 100.0;
+        let currentWaist = 94.5;
         let isWaistChartVisible = false;
         let waistChart;
         let waistRecords = [];
@@ -762,19 +955,49 @@
         }
 
         // —— Persistencia ——
+        function normalizeRecords(list) {
+            return (list || []).map(r => ({
+                date: typeof r.date === 'string' && r.date.length === 10 ? r.date : toISODate(r.date),
+                weight: r.weight != null ? Number(r.weight) : undefined,
+                nightWeight: r.nightWeight != null ? Number(r.nightWeight) : undefined
+            })).filter(r => r.weight != null || r.nightWeight != null)
+              .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function normalizeWaist(list) {
+            return (list || []).map(r => ({
+                date: typeof r.date === 'string' && r.date.length === 10 ? r.date : toISODate(r.date),
+                size: Number(r.size)
+            })).filter(r => r.date && !Number.isNaN(r.size))
+              .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function applySnapshotData(data, andPersist) {
+            records = normalizeRecords(data.records);
+            waistRecords = normalizeWaist(data.waistRecords);
+            if (typeof data.currentWeight === 'number') currentWeight = data.currentWeight;
+            else if (records.length) {
+                const last = records[records.length - 1];
+                currentWeight = last.weight ?? last.nightWeight ?? 78;
+            }
+            if (typeof data.currentWaist === 'number') currentWaist = data.currentWaist;
+            else if (waistRecords.length) currentWaist = waistRecords[waistRecords.length - 1].size;
+            if (data.currentWeightTime) currentWeightTime = data.currentWeightTime;
+            if (data.currentFilter) currentFilter = data.currentFilter;
+            if (typeof data.currentDisplayMode === 'number') currentDisplayMode = data.currentDisplayMode;
+            if (typeof data.showPoints === 'boolean') showPoints = data.showPoints;
+            if (typeof data.themeIndex === 'number') themeIndex = data.themeIndex % THEMES.length;
+            if (typeof data.widthIndex === 'number') widthIndex = data.widthIndex % WIDTHS.length;
+            if (typeof data.layoutIndex === 'number') layoutIndex = data.layoutIndex % LAYOUTS.length;
+            if (andPersist) persist();
+        }
+
         function buildSeedRecords() {
-            return SEED_WEIGHT.map((r, i) => {
-                const night = +(r.w + 0.3 + ((i * 17) % 50) / 100).toFixed(2);
-                return {
-                    date: r.d,
-                    weight: r.w,
-                    nightWeight: night
-                };
-            });
+            return normalizeRecords(EMBEDDED_SNAPSHOT.records);
         }
 
         function buildSeedWaist() {
-            return SEED_WAIST.map(r => ({ date: r.d, size: r.s }));
+            return normalizeWaist(EMBEDDED_SNAPSHOT.waistRecords);
         }
 
         function serializeState() {
@@ -808,54 +1031,46 @@
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) {
-                    applySeed(false);
+                    applySnapshotData(EMBEDDED_SNAPSHOT, false);
                     return false;
                 }
                 const data = JSON.parse(raw);
-                records = (data.records || []).map(r => ({
-                    date: typeof r.date === 'string' && r.date.length === 10 ? r.date : toISODate(r.date),
-                    weight: r.weight != null ? Number(r.weight) : undefined,
-                    nightWeight: r.nightWeight != null ? Number(r.nightWeight) : undefined
-                })).filter(r => r.weight != null || r.nightWeight != null);
+                applySnapshotData(data, false);
 
-                waistRecords = (data.waistRecords || []).map(r => ({
-                    date: typeof r.date === 'string' && r.date.length === 10 ? r.date : toISODate(r.date),
-                    size: Number(r.size)
-                }));
-
-                if (typeof data.currentWeight === 'number') currentWeight = data.currentWeight;
-                if (typeof data.currentWaist === 'number') currentWaist = data.currentWaist;
-                if (data.currentWeightTime) currentWeightTime = data.currentWeightTime;
-                if (data.currentFilter) currentFilter = data.currentFilter;
-                if (typeof data.currentDisplayMode === 'number') currentDisplayMode = data.currentDisplayMode;
-                if (typeof data.showPoints === 'boolean') showPoints = data.showPoints;
-                if (typeof data.themeIndex === 'number') themeIndex = data.themeIndex % THEMES.length;
-                if (typeof data.widthIndex === 'number') widthIndex = data.widthIndex % WIDTHS.length;
-                if (typeof data.layoutIndex === 'number') layoutIndex = data.layoutIndex % LAYOUTS.length;
-
-                // Si no hay peso actual, usar el último registro
-                if (!data.currentWeight && records.length) {
-                    const last = records[records.length - 1];
-                    currentWeight = last.weight ?? last.nightWeight ?? 87.5;
-                }
-                if (!data.currentWaist && waistRecords.length) {
-                    currentWaist = waistRecords[waistRecords.length - 1].size;
+                // Si localStorage es un seed antiguo que termina antes del snapshot JSON,
+                // preferir las medidas reales embebidas (solo si el historial local es más corto).
+                const snapLast = (EMBEDDED_SNAPSHOT.records || []).slice(-1)[0];
+                const localLast = records.length ? records[records.length - 1].date : '';
+                const snapLastDate = snapLast ? snapLast.date : '';
+                const snapCount = (EMBEDDED_SNAPSHOT.records || []).length;
+                if (snapLastDate && localLast && localLast < snapLastDate && records.length < snapCount) {
+                    applySnapshotData(EMBEDDED_SNAPSHOT, true);
+                    return 'upgraded';
                 }
                 return true;
             } catch (e) {
                 console.error(e);
-                applySeed(false);
+                applySnapshotData(EMBEDDED_SNAPSHOT, false);
                 return false;
             }
         }
 
         function applySeed(andPersist) {
-            records = buildSeedRecords();
-            waistRecords = buildSeedWaist();
-            const last = records[records.length - 1];
-            currentWeight = last ? (last.weight || 87.5) : 87.5;
-            currentWaist = waistRecords.length ? waistRecords[waistRecords.length - 1].size : 100;
-            if (andPersist) persist();
+            applySnapshotData(EMBEDDED_SNAPSHOT, andPersist);
+        }
+
+        /** Carga el JSON de la carpeta (si se sirve por HTTP) o el embebido */
+        async function loadJsonFromFolder() {
+            try {
+                const res = await fetch('el-proceso-peso-2026-07-22.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    applySnapshotData(data, true);
+                    return { ok: true, source: 'archivo' };
+                }
+            } catch (_) { /* file:// o sin servidor */ }
+            applySnapshotData(EMBEDDED_SNAPSHOT, true);
+            return { ok: true, source: 'embebido' };
         }
 
         // —— UI base ——
@@ -1036,33 +1251,83 @@
 
         function initWaistChart() {
             const ctx = document.getElementById('waistChartCanvas').getContext('2d');
+            const grid = getComputedStyle(document.body).getPropertyValue('--chart-grid').trim() || '#334155';
             waistChart = new Chart(ctx, {
                 type: 'line',
                 data: getWaistChartData(),
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 15, weight: '700' },
+                            bodyFont: { size: 18, weight: '700' },
+                            padding: 14,
+                            cornerRadius: 12,
+                            displayColors: false,
+                            callbacks: {
+                                title(items) {
+                                    const i = items[0]?.dataIndex ?? 0;
+                                    const r = waistRecords[i];
+                                    if (!r) return '';
+                                    return parseISODate(r.date).toLocaleDateString('es-ES', {
+                                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                                    });
+                                },
+                                label(ctx) {
+                                    if (ctx.parsed.y == null) return '';
+                                    return ctx.parsed.y.toFixed(1) + ' cm';
+                                }
+                            }
+                        }
+                    },
                     scales: {
-                        y: { grid: { color: '#334155', borderDash: [5, 5] }, border: { display: false } },
-                        x: { grid: { display: false }, border: { display: false } }
+                        y: {
+                            grid: { color: grid, borderDash: [4, 6] },
+                            border: { display: false },
+                            ticks: { maxTicksLimit: 6, callback: v => v + ' cm' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                maxRotation: 0,
+                                autoSkip: true,
+                                maxTicksLimit: 6,
+                                font: { size: 11 }
+                            }
+                        }
                     },
                     elements: {
-                        line: { tension: 0.4, borderColor: '#10B981', borderWidth: 3 },
-                        point: { radius: 4, backgroundColor: '#34D399', borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
+                        line: { tension: 0.35, borderColor: '#10B981', borderWidth: 3 },
+                        point: { radius: 5, backgroundColor: '#34D399', borderWidth: 2, borderColor: '#0B1120', hoverRadius: 8 }
                     }
                 }
             });
         }
 
         function getWaistChartData() {
+            const n = waistRecords.length;
+            const labels = waistRecords.map((r, i) => {
+                const d = parseISODate(r.date);
+                if (n <= 8 || i === 0 || i === n - 1 || i % Math.ceil(n / 5) === 0) {
+                    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+                }
+                return '';
+            });
             return {
-                labels: waistRecords.map(r => parseISODate(r.date).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })),
+                labels,
                 datasets: [{
-                    label: 'Cintura (cm)',
+                    label: 'Cintura',
                     data: waistRecords.map(r => r.size),
                     fill: true,
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)'
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    borderColor: '#10B981',
+                    pointHoverRadius: 8
                 }]
             };
         }
@@ -1200,9 +1465,199 @@
             return complete;
         }
 
+        function getThemeColors() {
+            const cs = getComputedStyle(document.body);
+            return {
+                muted: cs.getPropertyValue('--text-muted').trim() || '#94A3B8',
+                text: cs.getPropertyValue('--text').trim() || '#F8FAFC',
+                grid: cs.getPropertyValue('--chart-grid').trim() || '#334155',
+                accent: cs.getPropertyValue('--accent').trim() || '#3b82f6',
+                accent2: cs.getPropertyValue('--accent-2').trim() || '#6366f1',
+                bg: cs.getPropertyValue('--bg').trim() || '#0B1120',
+                card: cs.getPropertyValue('--bg-card').trim() || '#1E293B'
+            };
+        }
+
+        function hideHoverTip() {
+            const tip = document.getElementById('chartHoverTip');
+            if (tip) tip.classList.remove('visible');
+        }
+
+        function showHoverTip(chart, tooltip) {
+            const tip = document.getElementById('chartHoverTip');
+            if (!tip) return;
+            if (tooltip.opacity === 0 || !tooltip.dataPoints?.length) {
+                tip.classList.remove('visible');
+                return;
+            }
+            const dp = tooltip.dataPoints[0];
+            const idx = dp.dataIndex;
+            const meta = chartFiltered[idx];
+            const colors = getThemeColors();
+
+            const dateEl = document.getElementById('tipDate');
+            const weightEl = document.getElementById('tipWeight');
+            const subEl = document.getElementById('tipSub');
+            const badgeEl = document.getElementById('tipBadge');
+
+            if (chartView === 'weeks' && meta?.weekLabel) {
+                dateEl.textContent = meta.weekLabel;
+                weightEl.innerHTML = `${Number(dp.parsed.y).toFixed(1)}<span>kg</span>`;
+                subEl.textContent = meta.sub || (meta.count ? `Media de ${meta.count} día${meta.count === 1 ? '' : 's'}` : '');
+                badgeEl.style.display = 'none';
+            } else if (meta) {
+                dateEl.textContent = meta.date.toLocaleDateString('es-ES', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+                // Mostrar el valor principal y el secundario si hay ambos
+                const parts = [];
+                let mainVal = dp.parsed.y;
+                if (currentDisplayMode === 2 && tooltip.dataPoints.length > 1) {
+                    const byLabel = {};
+                    tooltip.dataPoints.forEach(p => { byLabel[p.dataset.label] = p.parsed.y; });
+                    if (byLabel['Día'] != null) parts.push(`Día ${Number(byLabel['Día']).toFixed(1)}`);
+                    if (byLabel['Noche'] != null) parts.push(`Noche ${Number(byLabel['Noche']).toFixed(1)}`);
+                    mainVal = byLabel['Día'] ?? byLabel['Noche'] ?? mainVal;
+                }
+                weightEl.innerHTML = `${Number(mainVal).toFixed(1)}<span>kg</span>`;
+                weightEl.style.color = colors.accent;
+                if (parts.length > 1) {
+                    subEl.textContent = parts.join(' · ');
+                } else if (currentDisplayMode === 1) {
+                    subEl.textContent = 'Peso noche';
+                } else {
+                    subEl.textContent = meta.nightWeight != null && currentDisplayMode === 0
+                        ? (meta.weight != null ? `Noche: ${Number(meta.nightWeight).toFixed(1)} kg` : 'Peso día')
+                        : (dp.dataset?.label || 'Peso');
+                }
+                if (meta.isInterpolated) {
+                    badgeEl.style.display = '';
+                    badgeEl.textContent = 'Estimado';
+                } else {
+                    badgeEl.style.display = 'none';
+                }
+            } else {
+                dateEl.textContent = chart.data.labels[idx] || '—';
+                weightEl.innerHTML = `${Number(dp.parsed.y).toFixed(1)}<span>kg</span>`;
+                subEl.textContent = dp.dataset?.label || '';
+                badgeEl.style.display = 'none';
+            }
+
+            const card = document.getElementById('chartCard');
+            const canvas = chart.canvas;
+            const cardRect = card.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            const caretX = tooltip.caretX;
+            const caretY = tooltip.caretY;
+            let left = canvasRect.left - cardRect.left + caretX;
+            const top = canvasRect.top - cardRect.top + caretY;
+            left = Math.max(72, Math.min(cardRect.width - 72, left));
+            tip.style.left = left + 'px';
+            tip.style.top = Math.max(28, top) + 'px';
+            tip.classList.add('visible');
+        }
+
+        function buildSparseLabels(filtered) {
+            const n = filtered.length;
+            if (!n) return [];
+            let lastMonthKey = '';
+            return filtered.map((r, i) => {
+                const d = r.date;
+                if (currentFilter === 'week') {
+                    return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' });
+                }
+                if (currentFilter === 'month') {
+                    // ~6–8 etiquetas: 1, 5, 10, 15, 20, 25 y última
+                    const day = d.getDate();
+                    if (i === 0 || i === n - 1 || day === 1 || day === 5 || day === 10 || day === 15 || day === 20 || day === 25) {
+                        return String(day);
+                    }
+                    return '';
+                }
+                // year / all: una etiqueta por mes
+                const key = `${d.getFullYear()}-${d.getMonth()}`;
+                if (key !== lastMonthKey) {
+                    lastMonthKey = key;
+                    return d.toLocaleDateString('es-ES', { month: 'short', year: '2-digit' });
+                }
+                return '';
+            });
+        }
+
+        function getPeriodRange() {
+            const now = new Date();
+            now.setHours(23, 59, 59, 999);
+            let startDate, endDate;
+
+            if (currentFilter === 'week') {
+                endDate = new Date(now.getTime() - periodsAgo * 7 * 86400000);
+                startDate = new Date(endDate.getTime() - 7 * 86400000);
+            } else if (currentFilter === 'month') {
+                endDate = new Date(now);
+                endDate.setMonth(now.getMonth() - periodsAgo);
+                endDate.setHours(23, 59, 59, 999);
+                startDate = new Date(endDate);
+                startDate.setMonth(startDate.getMonth() - 1);
+                startDate.setHours(0, 0, 0, 0);
+            } else if (currentFilter === 'all') {
+                if (allRecords.length) {
+                    startDate = new Date(allRecords[0].date);
+                    startDate.setDate(startDate.getDate() - 1);
+                    endDate = new Date(allRecords[allRecords.length - 1].date);
+                    endDate.setHours(23, 59, 59, 999);
+                } else {
+                    endDate = now;
+                    startDate = new Date(now);
+                    startDate.setFullYear(startDate.getFullYear() - 1);
+                }
+            } else {
+                endDate = new Date(now);
+                endDate.setFullYear(now.getFullYear() - periodsAgo);
+                startDate = new Date(endDate);
+                startDate.setFullYear(startDate.getFullYear() - 1);
+            }
+            return { startDate, endDate };
+        }
+
+        function updatePeriodLabel(startDate, endDate) {
+            const el = document.getElementById('periodLabel');
+            if (currentFilter === 'all') {
+                el.textContent = 'Todo el historial';
+            } else if (currentFilter === 'year') {
+                el.textContent =
+                    `${startDate.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })} – ${endDate.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}`;
+            } else {
+                const o = { day: 'numeric', month: 'short', year: currentFilter === 'month' ? 'numeric' : undefined };
+                el.textContent =
+                    `${startDate.toLocaleDateString('es-ES', o)} – ${endDate.toLocaleDateString('es-ES', o)}`;
+            }
+
+            const btnNext = document.getElementById('btn-next');
+            const navDisabled = periodsAgo === 0 || currentFilter === 'all';
+            if (navDisabled) {
+                btnNext.disabled = true;
+                btnNext.className = 'p-1 rounded text-slate-600 cursor-not-allowed transition-all';
+            } else {
+                btnNext.disabled = false;
+                btnNext.className = 'p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all';
+            }
+            // En "Todo" no hay navegación de periodo
+            const btnPrev = document.querySelector('#periodLabel')?.previousElementSibling;
+            if (btnPrev && btnPrev.tagName === 'BUTTON') {
+                if (currentFilter === 'all') {
+                    btnPrev.disabled = true;
+                    btnPrev.className = 'p-1 rounded text-slate-600 cursor-not-allowed transition-all';
+                } else {
+                    btnPrev.disabled = false;
+                    btnPrev.className = 'p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all';
+                }
+            }
+        }
+
         function initChart() {
             const ctx = document.getElementById('weightChart').getContext('2d');
-            Chart.defaults.color = '#94A3B8';
+            const colors = getThemeColors();
+            Chart.defaults.color = colors.muted;
             Chart.defaults.font.family = "'Inter', sans-serif";
 
             weightChart = new Chart(ctx, {
@@ -1211,31 +1666,60 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    hover: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: false,
+                            labels: { boxWidth: 10, padding: 12, font: { size: 11 } }
+                        },
                         tooltip: {
-                            backgroundColor: '#0F172A',
-                            titleColor: '#F8FAFC',
-                            bodyColor: '#60A5FA',
-                            displayColors: false,
-                            padding: 12,
-                            cornerRadius: 12
+                            enabled: false,
+                            external: (ctx) => showHoverTip(ctx.chart, ctx.tooltip)
                         }
                     },
                     scales: {
-                        y: { grid: { color: '#334155', borderDash: [5, 5] }, border: { display: false } },
-                        x: { grid: { display: false }, border: { display: false } }
+                        y: {
+                            grid: { color: colors.grid, borderDash: [4, 6], drawBorder: false },
+                            border: { display: false },
+                            ticks: {
+                                maxTicksLimit: 7,
+                                padding: 8,
+                                font: { size: 11 },
+                                callback: v => Number(v).toFixed(Number.isInteger(v) ? 0 : 1)
+                            },
+                            grace: '8%'
+                        },
+                        x: {
+                            grid: { display: false },
+                            border: { display: false },
+                            ticks: {
+                                maxRotation: 0,
+                                minRotation: 0,
+                                autoSkip: false,
+                                font: { size: 11 },
+                                padding: 6
+                            }
+                        }
                     },
                     elements: {
-                        line: { tension: 0.35, borderWidth: 3 },
-                        point: { radius: 4, borderWidth: 2, borderColor: '#0B1120', hoverRadius: 6 }
+                        line: { tension: 0.3, borderWidth: 2.5 },
+                        point: { radius: 0, borderWidth: 2, hoverRadius: 7, hoverBorderWidth: 2 }
+                    },
+                    layout: { padding: { top: 12, right: 8, left: 4, bottom: 4 } },
+                    onHover: (evt, elements) => {
+                        evt.native.target.style.cursor = elements.length ? 'pointer' : 'default';
                     }
                 }
             });
+
+            // Ocultar tip al salir del canvas
+            document.getElementById('weightChart').addEventListener('mouseleave', hideHoverTip);
             updateChartAndRange();
         }
 
         function navigatePeriod(direction) {
+            if (currentFilter === 'all') return;
             periodsAgo += direction;
             if (periodsAgo < 0) periodsAgo = 0;
             updateChartAndRange();
@@ -1259,8 +1743,9 @@
         function setFilter(type) {
             currentFilter = type;
             periodsAgo = 0;
-            ['week', 'month', 'year'].forEach(f => {
+            ['week', 'month', 'year', 'all'].forEach(f => {
                 const btn = document.getElementById(`btn-${f}`);
+                if (!btn) return;
                 if (f === type) {
                     btn.classList.remove('text-slate-400', 'hover:text-slate-200');
                     btn.classList.add('bg-blue-600', 'text-white');
@@ -1273,59 +1758,312 @@
             updateChartAndRange();
         }
 
+        function setChartView(view) {
+            chartView = view;
+            ['line', 'weeks', 'calendar', 'table'].forEach(v => {
+                const btn = document.getElementById(`btn-view-${v}`);
+                if (!btn) return;
+                if (v === view) {
+                    btn.classList.add('active');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+            const canvasW = document.getElementById('canvasWrapper');
+            const cal = document.getElementById('calendarView');
+            const table = document.getElementById('tableView');
+            const hint = document.getElementById('chartHint');
+
+            const showCanvas = view === 'line' || view === 'weeks';
+            canvasW.classList.toggle('hidden', !showCanvas);
+            cal.classList.toggle('hidden', view !== 'calendar');
+            table.classList.toggle('hidden', view !== 'table');
+            hideHoverTip();
+
+            if (hint) {
+                if (view === 'line') hint.textContent = 'Línea continua = real · discontinua = interpolado · cursor = fecha y peso grandes';
+                else if (view === 'weeks') hint.textContent = 'Media semanal del peso (día) · cursor = rango de fechas y media';
+                else if (view === 'calendar') hint.textContent = 'Calendario de calor del periodo seleccionado';
+                else hint.textContent = 'Tabla del periodo · Δ = cambio respecto al día anterior con peso';
+            }
+            updateChartAndRange();
+            refreshIcons();
+        }
+
+        function buildWeeklyBuckets(filtered) {
+            // Agrupa por semana ISO (lunes)
+            const buckets = [];
+            const map = new Map();
+            filtered.forEach(r => {
+                if (r.isInterpolated) return;
+                const w = r.weight ?? r.nightWeight;
+                if (w == null) return;
+                const d = new Date(r.date);
+                const day = (d.getDay() + 6) % 7; // lunes = 0
+                const monday = new Date(d);
+                monday.setDate(d.getDate() - day);
+                monday.setHours(12, 0, 0, 0);
+                const key = toISODate(monday);
+                if (!map.has(key)) {
+                    map.set(key, { monday, weights: [], dates: [] });
+                }
+                map.get(key).weights.push(w);
+                map.get(key).dates.push(r.date);
+            });
+            [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([, b]) => {
+                const avg = b.weights.reduce((s, x) => s + x, 0) / b.weights.length;
+                const end = new Date(b.monday);
+                end.setDate(end.getDate() + 6);
+                buckets.push({
+                    avg,
+                    count: b.weights.length,
+                    monday: b.monday,
+                    weekLabel: `${b.monday.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`,
+                    sub: `${b.weights.length} medición${b.weights.length === 1 ? '' : 'es'} · min ${Math.min(...b.weights).toFixed(1)} · max ${Math.max(...b.weights).toFixed(1)}`
+                });
+            });
+            return buckets;
+        }
+
+        function heatColor(t) {
+            // t: 0 = más bajo (cian) … 1 = más alto (rojo)
+            const stops = [
+                [6, 182, 212],
+                [34, 197, 94],
+                [234, 179, 8],
+                [245, 158, 11],
+                [239, 68, 68]
+            ];
+            const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+            const i = Math.floor(x);
+            const f = x - i;
+            const a = stops[i];
+            const b = stops[Math.min(i + 1, stops.length - 1)];
+            const r = Math.round(a[0] + (b[0] - a[0]) * f);
+            const g = Math.round(a[1] + (b[1] - a[1]) * f);
+            const bl = Math.round(a[2] + (b[2] - a[2]) * f);
+            return `rgb(${r},${g},${bl})`;
+        }
+
+        function renderCalendarView(startDate, endDate) {
+            const grid = document.getElementById('heatmapGrid');
+            const label = document.getElementById('heatmapMonthLabel');
+            if (!grid) return;
+
+            // Solo registros reales en el rango
+            const real = records
+                .map(r => ({
+                    date: parseISODate(r.date),
+                    iso: r.date,
+                    weight: r.weight ?? r.nightWeight
+                }))
+                .filter(r => r.weight != null && r.date > startDate && r.date <= endDate);
+
+            if (!real.length) {
+                grid.innerHTML = '';
+                label.textContent = 'Sin datos en este periodo';
+                return;
+            }
+
+            // Si el rango es grande, mostrar el mes del endDate (o mes actual del periodo)
+            let viewStart, viewEnd;
+            if (currentFilter === 'week' || currentFilter === 'month') {
+                viewStart = new Date(startDate);
+                viewStart.setDate(viewStart.getDate() + 1);
+                viewEnd = new Date(endDate);
+            } else {
+                // mes del final del periodo (o último mes con datos)
+                const last = real[real.length - 1].date;
+                viewStart = new Date(last.getFullYear(), last.getMonth(), 1);
+                viewEnd = new Date(last.getFullYear(), last.getMonth() + 1, 0, 23, 59, 59);
+            }
+
+            // Ajustar a mes completo para la rejilla
+            const monthStart = new Date(viewStart.getFullYear(), viewStart.getMonth(), 1);
+            const monthEnd = new Date(viewStart.getFullYear(), viewStart.getMonth() + 1, 0);
+            // Si hay varios meses en el filtro mes, usar el del endDate
+            if (currentFilter === 'month') {
+                const ref = new Date(endDate);
+                monthStart.setFullYear(ref.getFullYear(), ref.getMonth(), 1);
+                monthEnd.setFullYear(ref.getFullYear(), ref.getMonth() + 1, 0);
+            }
+
+            label.textContent = monthStart.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
+            const byIso = new Map();
+            real.forEach(r => {
+                if (r.date.getMonth() === monthStart.getMonth() && r.date.getFullYear() === monthStart.getFullYear()) {
+                    byIso.set(r.iso, r.weight);
+                }
+            });
+            const vals = [...byIso.values()];
+            const minW = vals.length ? Math.min(...vals) : 0;
+            const maxW = vals.length ? Math.max(...vals) : 1;
+            const span = Math.max(0.1, maxW - minW);
+
+            const dows = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+            let html = dows.map(d => `<div class="heatmap-dow">${d}</div>`).join('');
+
+            // Lunes = 0
+            const firstDow = (monthStart.getDay() + 6) % 7;
+            for (let i = 0; i < firstDow; i++) {
+                html += '<div class="heatmap-cell empty"></div>';
+            }
+            const daysInMonth = monthEnd.getDate();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${monthStart.getFullYear()}-${String(monthStart.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const w = byIso.get(iso);
+                if (w == null) {
+                    html += `<div class="heatmap-cell empty" title="${day}"></div>`;
+                } else {
+                    const tHigh = (w - minW) / span;
+                    const bg = heatColor(tHigh);
+                    html += `<div class="heatmap-cell" style="background:${bg}" data-iso="${iso}" data-kg="${w.toFixed(1)}">
+                        <span class="hm-day">${day}</span>
+                        <span class="hm-kg">${w.toFixed(1)}</span>
+                    </div>`;
+                }
+            }
+            grid.innerHTML = html;
+
+            // Tooltip grande al pasar por cada día
+            const tip = document.getElementById('chartHoverTip');
+            grid.querySelectorAll('.heatmap-cell:not(.empty)').forEach(cell => {
+                cell.addEventListener('mouseenter', () => {
+                    if (!tip) return;
+                    const iso = cell.getAttribute('data-iso');
+                    const kg = cell.getAttribute('data-kg');
+                    document.getElementById('tipDate').textContent = parseISODate(iso).toLocaleDateString('es-ES', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    });
+                    document.getElementById('tipWeight').innerHTML = `${kg}<span>kg</span>`;
+                    document.getElementById('tipSub').textContent = 'Peso del día';
+                    document.getElementById('tipBadge').style.display = 'none';
+                    const rect = cell.getBoundingClientRect();
+                    const parent = document.getElementById('chartCard').getBoundingClientRect();
+                    tip.style.left = (rect.left + rect.width / 2 - parent.left) + 'px';
+                    tip.style.top = (rect.top - parent.top) + 'px';
+                    tip.classList.add('visible');
+                });
+                cell.addEventListener('mouseleave', hideHoverTip);
+            });
+        }
+
+        function renderTableView(startDate, endDate) {
+            const tbody = document.getElementById('detailTableBody');
+            if (!tbody) return;
+            const rows = records
+                .filter(r => {
+                    const d = parseISODate(r.date);
+                    return d > startDate && d <= endDate;
+                })
+                .slice()
+                .reverse();
+
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-muted" style="text-align:center;padding:1rem">Sin registros en este periodo</td></tr>';
+                return;
+            }
+
+            let prevWeight = null;
+            // para Δ necesitamos orden cronológico
+            const chrono = [...rows].reverse();
+            const deltas = new Map();
+            chrono.forEach(r => {
+                if (r.weight != null) {
+                    if (prevWeight != null) deltas.set(r.date, r.weight - prevWeight);
+                    prevWeight = r.weight;
+                }
+            });
+
+            tbody.innerHTML = rows.map(r => {
+                const d = parseISODate(r.date);
+                const dateStr = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+                const dayW = r.weight != null ? r.weight.toFixed(1) : '—';
+                const nightW = r.nightWeight != null ? r.nightWeight.toFixed(1) : '—';
+                const delta = deltas.get(r.date);
+                let deltaHtml = '—';
+                if (delta != null) {
+                    const cls = delta < 0 ? 'color:var(--ok)' : delta > 0 ? 'color:var(--danger)' : '';
+                    deltaHtml = `<span style="${cls}">${delta > 0 ? '+' : ''}${delta.toFixed(1)}</span>`;
+                }
+                return `<tr>
+                    <td style="text-transform:capitalize">${dateStr}</td>
+                    <td style="color:var(--accent);font-weight:600">${dayW}</td>
+                    <td style="color:var(--accent-2);font-weight:600">${nightW}</td>
+                    <td>${deltaHtml}</td>
+                </tr>`;
+            }).join('');
+        }
+
         function updateChartAndRange() {
-            if (!weightChart) return;
-            const now = new Date();
-            let startDate, endDate;
-
-            if (currentFilter === 'week') {
-                endDate = new Date(now.getTime() - periodsAgo * 7 * 86400000);
-                startDate = new Date(endDate.getTime() - 7 * 86400000);
-            } else if (currentFilter === 'month') {
-                endDate = new Date(now);
-                endDate.setMonth(now.getMonth() - periodsAgo);
-                startDate = new Date(endDate);
-                startDate.setMonth(startDate.getMonth() - 1);
-            } else {
-                endDate = new Date(now);
-                endDate.setFullYear(now.getFullYear() - periodsAgo);
-                startDate = new Date(endDate);
-                startDate.setFullYear(startDate.getFullYear() - 1);
-            }
-
-            if (currentFilter === 'year') {
-                document.getElementById('periodLabel').textContent =
-                    `${startDate.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })} – ${endDate.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}`;
-            } else {
-                const o = { day: 'numeric', month: 'short' };
-                document.getElementById('periodLabel').textContent =
-                    `${startDate.toLocaleDateString('es-ES', o)} – ${endDate.toLocaleDateString('es-ES', o)}`;
-            }
-
-            const btnNext = document.getElementById('btn-next');
-            if (periodsAgo === 0) {
-                btnNext.disabled = true;
-                btnNext.className = 'p-1 rounded text-slate-600 cursor-not-allowed transition-all';
-            } else {
-                btnNext.disabled = false;
-                btnNext.className = 'p-1 rounded text-slate-400 hover:text-white hover:bg-slate-700 transition-all';
-            }
+            const { startDate, endDate } = getPeriodRange();
+            updatePeriodLabel(startDate, endDate);
 
             const filtered = allRecords.filter(r => r.date > startDate && r.date <= endDate);
-            const dateOptions = currentFilter === 'year'
-                ? { month: 'short', year: '2-digit' }
-                : { month: 'short', day: 'numeric' };
 
+            if (chartView === 'calendar') {
+                renderCalendarView(startDate, endDate);
+                hideHoverTip();
+                return;
+            }
+            if (chartView === 'table') {
+                renderTableView(startDate, endDate);
+                hideHoverTip();
+                return;
+            }
+
+            if (!weightChart) return;
+
+            const colors = getThemeColors();
             const grayLine = '#475569';
             const grayPoint = '#64748B';
-            weightChart.options.plugins.tooltip.callbacks = {
-                label(context) {
-                    let label = (context.dataset.label || '') + ': ';
-                    if (context.parsed.y != null) label += context.parsed.y.toFixed(1) + ' kg';
-                    if (filtered[context.dataIndex]?.isInterpolated) label += ' (estimado)';
-                    return label;
+
+            weightChart.options.scales.y.grid.color = colors.grid;
+            weightChart.options.plugins.legend.display = currentDisplayMode === 2 && chartView === 'line';
+
+            if (chartView === 'weeks') {
+                const buckets = buildWeeklyBuckets(filtered);
+                chartFiltered = buckets.map(b => ({
+                    weekLabel: b.weekLabel,
+                    sub: b.sub,
+                    count: b.count,
+                    date: b.monday
+                }));
+                if (weightChart.config.type !== 'bar') {
+                    weightChart.config.type = 'bar';
                 }
-            };
+                weightChart.data = {
+                    labels: buckets.map(b => b.monday.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })),
+                    datasets: [{
+                        label: 'Media semanal',
+                        data: buckets.map(b => +b.avg.toFixed(2)),
+                        backgroundColor: buckets.map((_, i) => {
+                            const t = buckets.length <= 1 ? 0.5 : i / (buckets.length - 1);
+                            return `rgba(59, 130, 246, ${0.35 + t * 0.45})`;
+                        }),
+                        borderColor: '#3B82F6',
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        maxBarThickness: 42,
+                        fill: false,
+                        segment: undefined,
+                        pointRadius: 0
+                    }]
+                };
+                weightChart.options.scales.x.ticks.autoSkip = true;
+                weightChart.options.scales.x.ticks.maxTicksLimit = 10;
+                weightChart.update();
+                return;
+            }
+
+            // Vista línea
+            chartFiltered = filtered;
+            if (weightChart.config.type !== 'line') {
+                weightChart.config.type = 'line';
+            }
 
             const datasets = [];
             if (currentDisplayMode === 0 || currentDisplayMode === 2) {
@@ -1333,12 +2071,18 @@
                     label: 'Día',
                     data: filtered.map(r => r.weight),
                     fill: currentDisplayMode === 0,
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.12)',
                     borderColor: '#3B82F6',
-                    pointRadius: showPoints ? 4 : 0,
-                    pointHoverRadius: showPoints ? 6 : 5,
+                    borderWidth: 2.5,
+                    tension: 0.3,
+                    pointRadius: (ctx) => {
+                        if (filtered[ctx.dataIndex]?.isInterpolated) return 0;
+                        return showPoints ? 3.5 : (filtered.length <= 14 ? 3 : 0);
+                    },
+                    pointHoverRadius: 8,
                     pointBackgroundColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayPoint : '#60A5FA',
-                    pointBorderColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
+                    pointBorderColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayLine : colors.bg,
+                    pointHitRadius: 14,
                     segment: {
                         borderColor: ctx =>
                             (filtered[ctx.p0DataIndex]?.isInterpolated || filtered[ctx.p1DataIndex]?.isInterpolated)
@@ -1355,12 +2099,18 @@
                     label: 'Noche',
                     data: filtered.map(r => r.nightWeight),
                     fill: currentDisplayMode === 1,
-                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
                     borderColor: '#6366F1',
-                    pointRadius: showPoints ? 4 : 0,
-                    pointHoverRadius: showPoints ? 6 : 5,
+                    borderWidth: 2.5,
+                    tension: 0.3,
+                    pointRadius: (ctx) => {
+                        if (filtered[ctx.dataIndex]?.isInterpolated) return 0;
+                        return showPoints ? 3.5 : (filtered.length <= 14 ? 3 : 0);
+                    },
+                    pointHoverRadius: 8,
                     pointBackgroundColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayPoint : '#818CF8',
-                    pointBorderColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayLine : '#0B1120',
+                    pointBorderColor: ctx => filtered[ctx.dataIndex]?.isInterpolated ? grayLine : colors.bg,
+                    pointHitRadius: 14,
                     segment: {
                         borderColor: ctx =>
                             (filtered[ctx.p0DataIndex]?.isInterpolated || filtered[ctx.p1DataIndex]?.isInterpolated)
@@ -1374,9 +2124,10 @@
             }
 
             weightChart.data = {
-                labels: filtered.map(r => r.date.toLocaleDateString('es-ES', dateOptions)),
+                labels: buildSparseLabels(filtered),
                 datasets
             };
+            weightChart.options.scales.x.ticks.autoSkip = false;
             weightChart.update();
         }
 
@@ -1425,20 +2176,9 @@
             reader.onload = () => {
                 try {
                     const data = JSON.parse(reader.result);
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-                    loadState();
-                    allRecords = buildCompleteRecords();
-                    updateWeightDisplay();
-                    updateWaistDisplay();
-                    setWeightTime(currentWeightTime);
-                    setFilter(currentFilter);
-                    if (waistChart) {
-                        waistChart.data = getWaistChartData();
-                        waistChart.update();
-                    }
-                    updateStats();
-                    renderHistory();
-                    showToast('Datos importados');
+                    applySnapshotData(data, true);
+                    refreshAfterDataLoad(currentFilter || 'month');
+                    showToast('Datos importados · ' + records.length + ' días');
                 } catch (e) {
                     console.error(e);
                     showToast('Archivo JSON no válido');
@@ -1448,22 +2188,41 @@
             ev.target.value = '';
         }
 
-        function resetToSeed() {
-            if (!confirm('¿Restaurar los datos de demostración? Se sobrescribirán los registros actuales en este navegador.')) return;
-            applySeed(true);
+        function refreshAfterDataLoad(filterPrefer) {
             undoStack = [];
             waistUndoStack = [];
             allRecords = buildCompleteRecords();
             updateWeightDisplay();
             updateWaistDisplay();
-            setFilter('year');
+            applyTheme();
+            applyWidth();
+            applyLayout();
+            setFilter(filterPrefer || currentFilter || 'month');
+            setWeightTime(currentWeightTime || 'morning');
+            setChartView(chartView || 'line');
             if (waistChart) {
                 waistChart.data = getWaistChartData();
                 waistChart.update();
             }
             updateStats();
             renderHistory();
-            showToast('Demo restaurada');
+            updateEntryDateLabels();
+            refreshIcons();
+        }
+
+        function resetToSeed() {
+            if (!confirm('¿Cargar el snapshot completo del JSON (124 medidas hasta el 22 jul 2026)? Se sobrescribirán los registros de este navegador.')) return;
+            applySeed(true);
+            refreshAfterDataLoad('month');
+            showToast('JSON completo cargado · ' + records.length + ' días');
+        }
+
+        async function loadFromJsonFile() {
+            const r = await loadJsonFromFolder();
+            refreshAfterDataLoad(currentFilter || 'month');
+            showToast(r.source === 'archivo'
+                ? 'Cargado desde el archivo JSON de la carpeta'
+                : 'Sin servidor: se usó el snapshot embebido (' + records.length + ' días)');
         }
 
         function clearAllData() {
@@ -1500,14 +2259,16 @@
             updateWaistDisplay();
             allRecords = buildCompleteRecords();
             initChart();
-            setFilter(currentFilter || 'year');
+            setFilter(currentFilter || 'month');
             setWeightTime(currentWeightTime || 'morning');
+            setChartView('line');
             renderHistory();
             updateStats();
             updateEntryDateLabels();
             refreshIcons();
-            if (hadSaved) showToast('Datos recuperados de la última sesión');
-            else showToast('Primera visita: se cargó el historial de ejemplo');
+            if (hadSaved === true) showToast('Datos recuperados · ' + records.length + ' días');
+            else if (hadSaved === 'upgraded') showToast('Actualizado con el JSON de medidas · ' + records.length + ' días');
+            else showToast('Cargado snapshot JSON · ' + records.length + ' días · último: ' + (records.slice(-1)[0]?.weight ?? '—') + ' kg');
         };
     </script>
 </body>
